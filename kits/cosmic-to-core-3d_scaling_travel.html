@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>우주에서 지구핵까지: 스케일의 여행 (Cosmic to Core 3D)</title>
+  <title>🌏우주에서 지구핵까지: 스케일의 여행 (Cosmic to Core 3D)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;600;700;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
@@ -105,7 +105,12 @@
           0 m (해수면 기준)
         </span>
         <span class="font-orbitron text-[10px] text-slate-300/80 bg-white/10 px-2 py-0.5 rounded-md border border-white/10">
-          Cosmic-to-earth-3d V.261116-1549
+          Cosmic-to-earth-3d V.261123-1707
+          <!--
+          V.261115-2142 : Initial version
+          V.261116-1549 : Varify data and apply texture for earth and moon
+          V.261123-1707 : 1) Add key for Wireless Presenter 2) Sound on when loaded
+          -->
         </span>
       </div>
       <h1 id="stage-title" class="text-xl sm:text-2xl font-black tracking-tight text-white mb-1.5">
@@ -2784,14 +2789,15 @@ function onWindowResize() {
 
 function setupInputs() {
   // Keyboard Up/Down Arrows & F key for Fullscreen
+  // Wireless Presenter Key : ◀PageUp | ▶️PageDown, ✳️:None | 🔲b | 🔳Escape<->Shift+F5
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'PageUp') {
       e.preventDefault();
       stepUp();
-    } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+    } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === 'PageDown') {
       e.preventDefault();
       stepDown();
-    } else if (e.key === 'Home' || e.key === '0') {
+    } else if (e.key === 'Home' || e.key === '0' || e.key === 'ArrowLeft' || e.key === 'b' || e.key === 'B') {
       goToStage(0);
     } else if (e.key === 'f' || e.key === 'F') {
       toggleFullscreen();
@@ -2930,6 +2936,17 @@ function animate() {
 window.onload = function () {
   initThree();
   animate();
+  
+  // 페이지 진입 시 시도 (브라우저 정책에 따라 막힐 수 있음)
+  try {
+    toggleSound();
+  } catch (e) {
+    console.warn('초기 자동 사운드 재생이 브라우저 정책에 의해 제한되었습니다.', e);
+  }
+
+  // 사용자가 처음 클릭/터치/키 입력할 때 사운드 활성화
+  window.addEventListener('pointerdown', enableSoundOnFirstInteraction, { once: true });
+  window.addEventListener('keydown', enableSoundOnFirstInteraction, { once: true });
 };
 </script>
 </body>
