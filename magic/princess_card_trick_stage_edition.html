@@ -47,22 +47,30 @@
             width: 100%;
             height: 100%;
             backface-visibility: hidden;
-            border-radius: 0.8rem;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.25);
+            border-radius: 0.9rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85), 0 0 22px rgba(245, 158, 11, 0.25);
         }
 
-        /* Front Face Base */
+        /* Front Face Base - Relative positioning for Top-Left & Bottom-Right Corners */
         .card-front {
+            position: relative;
             display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            padding: 0.35rem;
             transform: rotateY(180deg);
             overflow: hidden;
             background: #ffffff;
         }
 
-        /* Style 1: Classic Realistic Trump (Court Card Only) */
+        /* Style 0: EPS Classic Casino Deck */
+        .style-eps-classic {
+            background: #ffffff;
+            border: 3px solid #e2e8f0;
+            box-shadow: 0 14px 30px rgba(0,0,0,0.65);
+        }
+
+        /* Style 1: Classic Realistic Trump */
         .style-classic {
             background: #ffffff;
             border: 3px solid #cbd5e1;
@@ -95,7 +103,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 0.8rem;
+            border-radius: 0.9rem;
             overflow: hidden;
         }
 
@@ -103,7 +111,7 @@
             width: 93%;
             height: 95%;
             border: 2px solid #ffffff;
-            border-radius: 0.5rem;
+            border-radius: 0.55rem;
             background-color: #1d4ed8;
             background-image: 
                 radial-gradient(circle, #ffffff 1.5px, transparent 1.5px),
@@ -117,24 +125,100 @@
             box-shadow: inset 0 0 15px rgba(0,0,0,0.7);
         }
 
-        /* Scaled Large Card Aspect Ratio for Stage Presence */
-        .card-container-item {
+        /* Layout Mode 1: Single Row Full-Width Stage (1줄 6장 가로 꽉차게) */
+        .stage-row-1 {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(0.4rem, 1vw, 1.25rem);
+            width: 99vw;
+            max-width: 2400px;
+            padding: 0.25rem;
+        }
+
+        .stage-row-1 .card-container-item {
+            flex: 0 1 auto;
+            width: min(15.5vw, calc(78vh * (5 / 7.2)));
             aspect-ratio: 5 / 7.2;
-            width: 100%;
-            max-width: 210px;
+            max-width: none;
+            max-height: 78vh;
             transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease;
             position: relative;
         }
 
-        /* Responsive Stage Area */
-        .cards-stage {
-            display: flex;
+        /* Layout Mode 2: 2 Rows x 3 Cards Grid (2줄 3장씩 대형 꽉찬 배치) */
+        .stage-row-2 {
+            display: grid;
+            grid-template-columns: repeat(3, auto);
             justify-content: center;
             align-items: center;
-            gap: 1rem;
+            gap: clamp(0.6rem, 1.5vw, 1.75rem);
+            width: min(97vw, 2100px);
+            padding: 0.25rem;
+        }
+
+        .stage-row-2 .card-container-item {
+            width: min(30vw, calc(41vh * (5 / 7.1)));
+            aspect-ratio: 5 / 7.1;
+            max-width: none;
+            max-height: 41vh;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease;
+            position: relative;
+        }
+
+        /* Responsive Corner Indices (좌상단 / 우하단 큼직한 배치) */
+        .corner-badge {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-weight: 900;
+            line-height: 0.92;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .corner-top-left {
+            top: 3.5%;
+            left: 4.5%;
+        }
+
+        .corner-bottom-right {
+            bottom: 3.5%;
+            right: 4.5%;
+            transform: rotate(180deg);
+        }
+
+        .rank-text-1row {
+            font-size: clamp(1.6rem, 3.1vw, 3.8rem);
+        }
+        .suit-text-1row {
+            font-size: clamp(1.45rem, 2.8vw, 3.4rem);
+            margin-top: 2px;
+        }
+
+        .rank-text-2row {
+            font-size: clamp(1.85rem, 3.8vw, 4.2rem);
+        }
+        .suit-text-2row {
+            font-size: clamp(1.7rem, 3.4vw, 3.8rem);
+            margin-top: 2px;
+        }
+
+        /* Center Art Frame (잘림 방지를 위해 여백 및 비율 자동 조절) */
+        .center-art-box {
+            width: 66%;
+            height: 76%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .center-art-box svg {
             width: 100%;
-            max-width: 100%;
-            padding: 0.5rem;
+            height: 100%;
+            display: block;
         }
 
         /* Vanish Animation */
@@ -153,46 +237,84 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between p-3 md:p-6 relative overflow-hidden">
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4 md:p-5 relative overflow-hidden">
 
     <!-- Background Canvas -->
     <canvas id="bgCanvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
 
     <!-- Settings Modal -->
     <div id="settingsModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-md w-full shadow-2xl relative">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-md w-full shadow-2xl relative max-h-[92vh] overflow-y-auto">
             <h3 class="text-xl font-bold text-amber-400 mb-4 flex items-center gap-2">
                 ⚙️ 마술 연출 설정
             </h3>
+
+            <!-- Stage Layout Selection (1줄 6장 vs 2줄 3장씩) -->
+            <div class="space-y-2 mb-5">
+                <div class="text-sm font-bold text-slate-300 mb-1">🖥️ 화면 카드 배치 크기</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="layoutMode" value="row1" checked class="peer hidden" onchange="changeLayoutMode('row1')">
+                        <div class="p-2.5 border-2 border-slate-700 peer-checked:border-amber-400 peer-checked:bg-amber-500/15 rounded-xl transition text-center">
+                            <div class="font-bold text-amber-200 text-sm">1줄 6장 (가로 꽉참)</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">와이드 모니터/무대 추천</div>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="layoutMode" value="row2" class="peer hidden" onchange="changeLayoutMode('row2')">
+                        <div class="p-2.5 border-2 border-slate-700 peer-checked:border-amber-400 peer-checked:bg-amber-500/15 rounded-xl transition text-center">
+                            <div class="font-bold text-amber-200 text-sm">2줄 3장씩 (초대형)</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">카드 1장당 극대화 크기</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
             
             <!-- Card Design Selection -->
-            <div class="space-y-3 mb-5">
+            <div class="space-y-2 mb-5">
                 <div class="text-sm font-bold text-slate-300 mb-1">🎴 카드 디자인 테마</div>
+                
                 <label class="block cursor-pointer">
-                    <input type="radio" name="cardTheme" value="classic" checked class="peer hidden" onchange="changeTheme('classic')">
+                    <input type="radio" name="cardTheme" value="epsClassic" checked class="peer hidden" onchange="changeTheme('epsClassic')">
+                    <div class="p-3 border-2 border-slate-700 peer-checked:border-amber-400 peer-checked:bg-amber-500/15 rounded-xl transition flex items-center justify-between">
+                        <div>
+                            <div class="font-bold text-amber-300 flex items-center gap-1.5">
+                                1. 정통 바이시클/EPS 벡터 데코
+                                <span class="px-1.5 py-0.5 text-[10px] bg-red-600 text-white rounded font-black">추천</span>
+                            </div>
+                            <div class="text-xs text-slate-300">고선명 대비 · J/Q/K 인물 및 좌상/우하단 큰 문양</div>
+                        </div>
+                        <span class="text-xl">🃏</span>
+                    </div>
+                </label>
+
+                <label class="block cursor-pointer">
+                    <input type="radio" name="cardTheme" value="classic" class="peer hidden" onchange="changeTheme('classic')">
                     <div class="p-3 border-2 border-slate-700 peer-checked:border-amber-400 peer-checked:bg-amber-500/10 rounded-xl transition flex items-center justify-between">
                         <div>
-                            <div class="font-bold text-amber-200">1. 리얼 카지노 정품 트럼프</div>
+                            <div class="font-bold text-amber-200">2. 리얼 카지노 정품 트럼프</div>
                             <div class="text-xs text-slate-400">실제 카지노 덱의 정밀 세공 상하 대칭 인물 일러스트</div>
                         </div>
                         <span class="text-xl">👑</span>
                     </div>
                 </label>
+
                 <label class="block cursor-pointer">
                     <input type="radio" name="cardTheme" value="royal" class="peer hidden" onchange="changeTheme('royal')">
                     <div class="p-3 border-2 border-slate-700 peer-checked:border-amber-400 peer-checked:bg-amber-500/10 rounded-xl transition flex items-center justify-between">
                         <div>
-                            <div class="font-bold text-amber-200">2. 디럭스 골드 로열</div>
+                            <div class="font-bold text-amber-200">3. 디럭스 골드 로열</div>
                             <div class="text-xs text-slate-400">골드 테두리의 화려한 왕실 카탈로그 스타일</div>
                         </div>
                         <span class="text-xl">⚔️</span>
                     </div>
                 </label>
+
                 <label class="block cursor-pointer">
                     <input type="radio" name="cardTheme" value="fancy" class="peer hidden" onchange="changeTheme('fancy')">
                     <div class="p-3 border-2 border-slate-700 peer-checked:border-amber-400 peer-checked:bg-amber-500/10 rounded-xl transition flex items-center justify-between">
                         <div>
-                            <div class="font-bold text-amber-200">3. 네온 판타지 아르카나</div>
+                            <div class="font-bold text-amber-200">4. 네온 판타지 아르카나</div>
                             <div class="text-xs text-slate-400">네온 오라가 감도는 아케인 스타일 아트 카드</div>
                         </div>
                         <span class="text-xl">✨</span>
@@ -201,7 +323,7 @@
             </div>
 
             <!-- Shuffle Mode Selection -->
-            <div class="space-y-3 mb-5">
+            <div class="space-y-2 mb-5">
                 <div class="text-sm font-bold text-slate-300 mb-1">🔀 셔플 모드 연출 선택</div>
                 <label class="block cursor-pointer">
                     <input type="radio" name="shuffleStyle" value="orbit" checked class="peer hidden" onchange="changeShuffleMode('orbit')">
@@ -242,25 +364,25 @@
     </div>
 
     <!-- Header Section -->
-    <header class="relative z-10 text-center my-1">
+    <header class="relative z-10 text-center my-0.5">
         <div class="inline-flex items-center justify-center gap-3 flex-wrap">
-            <h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold font-cinzel text-amber-400 glow-text tracking-wider">
+            <h1 class="text-xl sm:text-3xl md:text-4xl font-extrabold font-cinzel text-amber-400 glow-text tracking-wider">
                 PRINCESS CARD MAGIC
             </h1>
-            <span id="versionBadge" class="px-2.5 py-1 text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full shadow-lg">
-                V20261026-1700
+            <span id="versionBadge" class="px-2.5 py-0.5 text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full shadow-lg">
+                V20261215-0303
             </span>
-            <button onclick="toggleSettings()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md">
+            <button onclick="toggleSettings()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md">
                 ⚙️ 설정
             </button>
         </div>
-        <p id="stageGuide" class="mt-2 text-base sm:text-xl md:text-2xl text-amber-100 font-bold h-8 transition-all duration-300 drop-shadow-md">
+        <p id="stageGuide" class="mt-1.5 text-sm sm:text-lg md:text-2xl text-amber-100 font-bold min-h-[1.75rem] transition-all duration-300 drop-shadow-md">
             시작하기 버튼을 눌러 마술을 시작하세요.
         </p>
     </header>
 
     <!-- Main Card Stage Area -->
-    <main class="relative z-10 flex-1 flex items-center justify-center my-2 w-full max-w-7xl mx-auto min-h-[50vh]">
+    <main class="relative z-10 flex-1 flex items-center justify-center my-1 w-full mx-auto overflow-visible">
         <!-- Initial Start Screen Overlay -->
         <div id="startOverlay" class="text-center p-8 bg-slate-900/85 backdrop-blur-md rounded-2xl border border-amber-500/30 max-w-lg shadow-2xl">
             <div class="text-6xl mb-4">🪄✨</div>
@@ -275,21 +397,21 @@
         </div>
 
         <!-- Dynamic Card Container -->
-        <div id="cardContainer" class="cards-stage hidden">
+        <div id="cardContainer" class="stage-row-1 hidden">
             <!-- Cards generated dynamically -->
         </div>
     </main>
 
     <!-- Footer Controls -->
-    <footer class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-7xl w-full mx-auto pt-3 border-t border-slate-800/80">
-        <div class="text-sm md:text-base text-slate-300 font-medium">
-            진행 단계를 키보드 <span class="px-3 py-1 bg-slate-800 border border-slate-600 rounded-lg text-amber-400 font-mono font-bold">SPACE BAR</span> 로 조작할 수 있습니다.
+    <footer class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 w-full max-w-[1800px] mx-auto pt-2 border-t border-slate-800/80">
+        <div class="text-xs sm:text-sm md:text-base text-slate-300 font-medium">
+            진행 단계를 키보드 <span class="px-2.5 py-0.5 bg-slate-800 border border-slate-600 rounded-lg text-amber-400 font-mono font-bold">SPACE BAR</span> 로 조작할 수 있습니다.
         </div>
-        <div class="flex gap-4">
-            <button id="nextBtn" onclick="handleSpaceStep()" class="hidden px-7 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-lg rounded-xl shadow-lg transition transform hover:scale-105 cursor-pointer">
+        <div class="flex gap-3">
+            <button id="nextBtn" onclick="handleSpaceStep()" class="hidden px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-base md:text-lg rounded-xl shadow-lg transition transform hover:scale-105 cursor-pointer">
                 다음 단계 (Space) ➔
             </button>
-            <button id="restartBtn" onclick="resetMagic()" class="hidden px-5 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base rounded-xl border border-slate-700 transition cursor-pointer">
+            <button id="restartBtn" onclick="resetMagic()" class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm md:text-base rounded-xl border border-slate-700 transition cursor-pointer">
                 🔄 다시 시작
             </button>
         </div>
@@ -352,21 +474,43 @@
 
     <!-- Main Logic & Rendering Script -->
     <script>
-        document.getElementById('versionBadge').innerText = `V${new Date().toISOString().replace(/[-T:]/g, '').slice(0, 8)}-1700`;
+        document.getElementById('versionBadge').innerText = `V${new Date().toISOString().replace(/[-T:]/g, '').slice(0, 8)}-PRO`;
 
-        let selectedTheme = 'classic';
+        let selectedTheme = 'epsClassic';
         let selectedShuffle = 'orbit';
+        let selectedLayout = 'row1';
 
         function toggleSettings() {
             const modal = document.getElementById('settingsModal');
             modal.classList.toggle('hidden');
         }
 
+        function changeLayoutMode(mode) {
+            selectedLayout = mode;
+            const container = document.getElementById('cardContainer');
+            if (mode === 'row2') {
+                container.classList.remove('stage-row-1');
+                container.classList.add('stage-row-2');
+            } else {
+                container.classList.remove('stage-row-2');
+                container.classList.add('stage-row-1');
+            }
+
+            if (currentStep > 0) {
+                renderCards();
+                if (currentStep === 2 || currentStep === 6) {
+                    for (let i = 0; i < currentCards.length; i++) {
+                        document.getElementById(`card-inner-${i}`)?.classList.add('is-flipped');
+                    }
+                }
+            }
+        }
+
         function changeTheme(theme) {
             selectedTheme = theme;
             if (currentStep > 0) {
                 renderCards();
-                if (currentStep >= 2) {
+                if (currentStep === 2 || currentStep === 6) {
                     for (let i = 0; i < currentCards.length; i++) {
                         document.getElementById(`card-inner-${i}`)?.classList.add('is-flipped');
                     }
@@ -378,7 +522,126 @@
             selectedShuffle = mode;
         }
 
-        // Real Classic Trump Court Graphics (Authentic Symmetrical Court Art SVG)
+        /* -------------------------------------------------------------
+           0. EPS Classic Casino Vector Illustration (Full-bleed inside center frame)
+        ------------------------------------------------------------- */
+        function getEpsClassicCourtSvg(rank, suitSymbol, isRed) {
+            const crimson = '#d91e2a';
+            const navy = '#1e3a8a';
+            const gold = '#f59e0b';
+            const yellow = '#fde047';
+            const skin = '#ffedd5';
+            const dark = '#0f172a';
+            const suitMainColor = isRed ? crimson : dark;
+
+            let upperCourtFigure = '';
+
+            if (rank === 'K') {
+                upperCourtFigure = `
+                    <!-- 왕관 (Crown) -->
+                    <path d="M28 24 L33 11 L42 18 L50 9 L58 18 L67 11 L72 24 Z" fill="${gold}" stroke="${dark}" stroke-width="1.8" stroke-linejoin="round"/>
+                    <rect x="28" y="23" width="44" height="4" fill="${crimson}" stroke="${dark}" stroke-width="1.5"/>
+                    <circle cx="50" cy="14" r="2.2" fill="${crimson}"/>
+                    <circle cx="37" cy="18" r="1.8" fill="${navy}"/>
+                    <circle cx="63" cy="18" r="1.8" fill="${navy}"/>
+
+                    <!-- 얼굴 & 수염 -->
+                    <path d="M36 27 C34 38 35 45 50 47 C65 45 66 38 64 27 Z" fill="${skin}" stroke="${dark}" stroke-width="1.6"/>
+                    <path d="M35 27 Q31 35 36 42" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M65 27 Q69 35 64 42" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M38 41 Q50 51 62 41 Q56 47 50 47 Q44 47 38 41 Z" fill="#78350f" stroke="${dark}" stroke-width="1.2"/>
+                    <circle cx="44" cy="34" r="1.5" fill="${dark}"/>
+                    <circle cx="56" cy="34" r="1.5" fill="${dark}"/>
+                    <path d="M41 31 Q44 29 47 31" fill="none" stroke="${dark}" stroke-width="1.3"/>
+                    <path d="M53 31 Q56 29 59 31" fill="none" stroke="${dark}" stroke-width="1.3"/>
+
+                    <!-- 왕실 튜닉 & 망토 -->
+                    <path d="M16 68 L28 47 L72 47 L84 68 Z" fill="${crimson}" stroke="${dark}" stroke-width="1.8"/>
+                    <path d="M26 47 L38 68 L62 68 L74 47 Z" fill="${navy}" stroke="${dark}" stroke-width="1.5"/>
+                    <rect x="46" y="47" width="8" height="21" fill="${gold}" stroke="${dark}" stroke-width="1.3"/>
+                    <line x1="22" y1="57" x2="78" y2="57" stroke="${yellow}" stroke-width="2.5"/>
+
+                    <!-- 대검 -->
+                    <polygon points="18,16 21,12 24,16 24,49 18,49" fill="#e2e8f0" stroke="${dark}" stroke-width="1.5"/>
+                    <rect x="13" y="48" width="16" height="4" rx="1" fill="${gold}" stroke="${dark}" stroke-width="1.3"/>
+                    <circle cx="21" cy="55" r="3" fill="${crimson}" stroke="${dark}" stroke-width="1.2"/>
+                `;
+            } else if (rank === 'Q') {
+                upperCourtFigure = `
+                    <!-- 티아라 왕관 -->
+                    <path d="M33 23 L38 13 L45 19 L50 11 L55 19 L62 13 L67 23 Z" fill="${yellow}" stroke="${dark}" stroke-width="1.6" stroke-linejoin="round"/>
+                    <rect x="33" y="22" width="34" height="3.5" fill="${navy}" stroke="${dark}" stroke-width="1.3"/>
+                    <circle cx="50" cy="15" r="2" fill="${crimson}"/>
+
+                    <!-- 금발 헤어 & 얼굴 -->
+                    <path d="M32 25 C28 38 30 47 37 48 L63 48 C70 47 72 38 68 25 Z" fill="${gold}" stroke="${dark}" stroke-width="1.5"/>
+                    <ellipse cx="50" cy="35" rx="11" ry="12" fill="${skin}" stroke="${dark}" stroke-width="1.5"/>
+                    <circle cx="45" cy="34" r="1.4" fill="${dark}"/>
+                    <circle cx="55" cy="34" r="1.4" fill="${dark}"/>
+                    <path d="M48 41 Q50 43 52 41" fill="none" stroke="${crimson}" stroke-width="1.5" stroke-linecap="round"/>
+
+                    <!-- 로열 드레스 -->
+                    <path d="M18 68 C20 51 32 47 50 47 C68 47 80 51 82 68 Z" fill="${navy}" stroke="${dark}" stroke-width="1.8"/>
+                    <polygon points="36,48 50,65 64,48" fill="${crimson}" stroke="${dark}" stroke-width="1.5"/>
+                    <polygon points="43,48 50,58 57,48" fill="${yellow}" stroke="${dark}" stroke-width="1.2"/>
+
+                    <!-- 장미꽃 -->
+                    <line x1="75" y1="36" x2="75" y2="66" stroke="#15803d" stroke-width="2.5"/>
+                    <circle cx="75" cy="33" r="6.5" fill="${crimson}" stroke="${dark}" stroke-width="1.5"/>
+                    <circle cx="75" cy="33" r="3" fill="${yellow}"/>
+                `;
+            } else {
+                upperCourtFigure = `
+                    <!-- 잭의 모자 & 깃털 -->
+                    <path d="M31 24 C31 13 69 13 69 24 Z" fill="${navy}" stroke="${dark}" stroke-width="1.7"/>
+                    <rect x="29" y="23" width="42" height="4.5" rx="2" fill="${gold}" stroke="${dark}" stroke-width="1.5"/>
+                    <path d="M66 22 Q78 14 75 7 Q68 12 63 21 Z" fill="${crimson}" stroke="${dark}" stroke-width="1.3"/>
+
+                    <!-- 젊은 잭의 얼굴 -->
+                    <path d="M37 27 C37 39 41 46 50 46 C59 46 63 39 63 27 Z" fill="${skin}" stroke="${dark}" stroke-width="1.5"/>
+                    <path d="M35 28 Q32 36 36 41" fill="none" stroke="#b45309" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M65 28 Q68 36 64 41" fill="none" stroke="#b45309" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle cx="45" cy="34" r="1.5" fill="${dark}"/>
+                    <circle cx="55" cy="34" r="1.5" fill="${dark}"/>
+                    <path d="M47 41 L53 41" stroke="${dark}" stroke-width="1.4" stroke-linecap="round"/>
+
+                    <!-- 기사의 기하학 의상 -->
+                    <path d="M18 68 L28 47 L72 47 L82 68 Z" fill="${gold}" stroke="${dark}" stroke-width="1.8"/>
+                    <polygon points="32,47 50,68 68,47" fill="${crimson}" stroke="${dark}" stroke-width="1.5"/>
+                    <polygon points="42,47 50,59 58,47" fill="${navy}" stroke="${dark}" stroke-width="1.3"/>
+
+                    <!-- 미늘창 (Halberd) -->
+                    <line x1="21" y1="14" x2="21" y2="67" stroke="${dark}" stroke-width="2.5"/>
+                    <path d="M21 15 L30 22 L21 29 Z" fill="${crimson}" stroke="${dark}" stroke-width="1.4"/>
+                    <circle cx="21" cy="13" r="2.5" fill="${gold}" stroke="${dark}" stroke-width="1.2"/>
+                `;
+            }
+
+            return `<svg viewBox="0 0 100 136" preserveAspectRatio="xMidYMid meet">
+                <!-- 외곽 클래식 프레임 -->
+                <rect x="2" y="2" width="96" height="132" rx="4" fill="#ffffff" stroke="${suitMainColor}" stroke-width="2"/>
+                <rect x="5.5" y="5.5" width="89" height="125" rx="2" fill="none" stroke="${gold}" stroke-width="1.2"/>
+                
+                <!-- 4모서리 내부 문양 포인트 -->
+                <text x="13" y="18" font-size="13" font-weight="bold" fill="${suitMainColor}" text-anchor="middle">${suitSymbol}</text>
+                <text x="87" y="18" font-size="13" font-weight="bold" fill="${suitMainColor}" text-anchor="middle">${suitSymbol}</text>
+                <text x="13" y="126" font-size="13" font-weight="bold" fill="${suitMainColor}" text-anchor="middle">${suitSymbol}</text>
+                <text x="87" y="126" font-size="13" font-weight="bold" fill="${suitMainColor}" text-anchor="middle">${suitSymbol}</text>
+
+                <!-- 상단 인물 일러스트 -->
+                <g>${upperCourtFigure}</g>
+
+                <!-- 중앙 카지노 데코 분할선 -->
+                <line x1="6" y1="68" x2="94" y2="68" stroke="${dark}" stroke-width="2"/>
+                <rect x="36" y="65" width="28" height="6" rx="2" fill="${gold}" stroke="${dark}" stroke-width="1.2"/>
+                <circle cx="50" cy="68" r="2.2" fill="${crimson}"/>
+
+                <!-- 하단 180도 대칭 반전 일러스트 -->
+                <g transform="rotate(180 50 68)">${upperCourtFigure}</g>
+            </svg>`;
+        }
+
+        // 2. Real Classic Trump Court Graphics
         function getClassicCourtSvg(rank, suitSymbol, isRed) {
             const primaryColor = isRed ? '#dc2626' : '#0f172a';
             const faceBg = '#ffffff';
@@ -407,7 +670,7 @@
                     <circle cx="30" cy="40" r="3.5" fill="${goldAcc}"/>
                     <line x1="30" y1="40" x2="30" y2="65" stroke="${goldAcc}" stroke-width="2"/>
                 `;
-            } else { // Jack
+            } else {
                 headGraphic = `
                     <path d="M34 26 C34 16 66 16 66 26 Z" fill="${primaryColor}"/>
                     <path d="M30 26 L70 26 L65 31 L35 31 Z" fill="${goldAcc}"/>
@@ -418,24 +681,23 @@
                 `;
             }
 
-            return `<svg viewBox="0 0 100 130" class="w-full h-full max-h-[150px] mx-auto filter drop-shadow-sm">
+            return `<svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMid meet">
                 <rect x="2" y="2" width="96" height="126" rx="4" fill="${faceBg}" stroke="${primaryColor}" stroke-width="1.5"/>
                 <rect x="6" y="6" width="88" height="118" rx="2" fill="none" stroke="${goldAcc}" stroke-width="1" stroke-dasharray="2 1"/>
-                
                 <g>${headGraphic}</g>
                 <line x1="10" y1="65" x2="90" y2="65" stroke="${primaryColor}" stroke-width="1" stroke-dasharray="3 2"/>
                 <g transform="rotate(180 50 65)">${headGraphic}</g>
             </svg>`;
         }
 
-        // Royal Deluxe Svg
+        // 3. Royal Deluxe Svg
         function getRoyalSvg(rank, suitSymbol, isRed) {
             const suitColor = isRed ? '#dc2626' : '#0f172a';
             const primaryGold = '#d97706';
             const accentGold = '#f59e0b';
             const bgFill = isRed ? '#fff5f5' : '#f8fafc';
 
-            return `<svg viewBox="0 0 100 125" class="w-full h-full max-h-[140px] mx-auto filter drop-shadow-sm">
+            return `<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid meet">
                 <rect x="3" y="3" width="94" height="119" rx="5" fill="${bgFill}" stroke="${primaryGold}" stroke-width="2"/>
                 <rect x="7" y="7" width="86" height="111" rx="3" fill="none" stroke="${suitColor}" stroke-width="1" stroke-dasharray="3 2"/>
                 <path d="M 28 35 L 34 18 L 50 28 L 66 18 L 72 35 Z" fill="${accentGold}" stroke="${primaryGold}" stroke-width="1"/>
@@ -447,10 +709,10 @@
             </svg>`;
         }
 
-        // Fancy Celestial Arcana Svg
+        // 4. Fancy Celestial Arcana Svg
         function getFancySvg(rank, suitSymbol, isRed) {
             const suitColor = isRed ? '#f43f5e' : '#38bdf8';
-            return `<svg viewBox="0 0 100 125" class="w-full h-full max-h-[140px] mx-auto">
+            return `<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid meet">
                 <defs>
                     <linearGradient id="grad-${rank}-${suitSymbol}" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stop-color="#c084fc"/>
@@ -469,7 +731,11 @@
             let faceStyleClass = '';
             let suitColorClass = card.color;
 
-            if (selectedTheme === 'royal') {
+            if (selectedTheme === 'epsClassic') {
+                svgArt = getEpsClassicCourtSvg(card.rank, card.suit, card.isRed);
+                faceStyleClass = 'style-eps-classic';
+                suitColorClass = card.isRed ? 'suit-red' : 'suit-black';
+            } else if (selectedTheme === 'royal') {
                 svgArt = getRoyalSvg(card.rank, card.suit, card.isRed);
                 faceStyleClass = 'style-royal';
                 suitColorClass = card.isRed ? 'suit-red' : 'suit-black';
@@ -477,13 +743,37 @@
                 svgArt = getFancySvg(card.rank, card.suit, card.isRed);
                 faceStyleClass = 'style-fancy';
                 suitColorClass = card.isRed ? 'suit-fancy-red' : 'suit-fancy-black';
-            } else { // Classic Trump Court J, Q, K
+            } else {
                 svgArt = getClassicCourtSvg(card.rank, card.suit, card.isRed);
                 faceStyleClass = 'style-classic';
                 suitColorClass = card.isRed ? 'suit-red' : 'suit-black';
             }
 
             return { svgArt, faceStyleClass, suitColorClass };
+        }
+
+        function buildCardFrontInnerHTML(card, svgArt) {
+            const rankClass = selectedLayout === 'row2' ? 'rank-text-2row' : 'rank-text-1row';
+            const suitClass = selectedLayout === 'row2' ? 'suit-text-2row' : 'suit-text-1row';
+
+            return `
+                <!-- 좌상단 (Top-Left Corner) -->
+                <div class="corner-badge corner-top-left">
+                    <div class="${rankClass} font-cinzel tracking-tighter">${card.rank}</div>
+                    <div class="${suitClass}">${card.suit}</div>
+                </div>
+
+                <!-- 중앙 인물 일러스트 (Center Art - 절대 잘리지 않음) -->
+                <div class="center-art-box">
+                    ${svgArt}
+                </div>
+
+                <!-- 우하단 (Bottom-Right Corner - 180도 대칭) -->
+                <div class="corner-badge corner-bottom-right">
+                    <div class="${rankClass} font-cinzel tracking-tighter">${card.rank}</div>
+                    <div class="${suitClass}">${card.suit}</div>
+                </div>
+            `;
         }
 
         const SUITS = [
@@ -554,35 +844,36 @@
                 cardWrapper.id = `card-wrapper-${idx}`;
                 cardWrapper.className = 'card-container-item perspective-1400 flex items-center justify-center';
 
-                const { svgArt, faceStyleClass, suitColorClass } = getCardContent(card);
+                let displayCard = card;
+                if (currentStep === 6 && idx !== vanishIndex) {
+                    let altCount = 0;
+                    for (let j = 0; j < idx; j++) {
+                        if (j !== vanishIndex) altCount++;
+                    }
+                    displayCard = finalFiveCards[altCount] || card;
+                }
+
+                const { svgArt, faceStyleClass, suitColorClass } = getCardContent(displayCard);
 
                 cardWrapper.innerHTML = `
                     <div id="card-inner-${idx}" class="card-inner">
                         <!-- Back Face -->
                         <div class="card-face card-back">
                             <div class="card-back-pattern">
-                                <span class="text-4xl text-white font-cinzel font-bold">♠</span>
+                                <span class="text-5xl text-white font-cinzel font-bold">♠</span>
                             </div>
                         </div>
                         <!-- Front Face -->
                         <div id="card-front-${idx}" class="card-face card-front ${faceStyleClass} ${suitColorClass}">
-                            <!-- Top Corner -->
-                            <div class="flex flex-col items-start font-black leading-none pl-1 pt-1">
-                                <div class="text-2xl sm:text-3xl font-cinzel">${card.rank}</div>
-                                <div class="text-base sm:text-lg">${card.suit}</div>
-                            </div>
-                            <!-- Middle Art Illustration -->
-                            <div class="my-auto w-full px-0.5">
-                                ${svgArt}
-                            </div>
-                            <!-- Bottom Inverted Corner -->
-                            <div class="flex flex-col items-end font-black leading-none transform rotate-180 pr-1 pb-1">
-                                <div class="text-2xl sm:text-3xl font-cinzel">${card.rank}</div>
-                                <div class="text-base sm:text-lg">${card.suit}</div>
-                            </div>
+                            ${buildCardFrontInnerHTML(displayCard, svgArt)}
                         </div>
                     </div>
                 `;
+
+                if (currentStep >= 4 && idx === vanishIndex) {
+                    cardWrapper.style.display = 'none';
+                }
+
                 container.appendChild(cardWrapper);
             });
         }
@@ -617,7 +908,7 @@
             }
         }
 
-        // 1. Orbit Cross Shuffle (Cross Orbit)
+        // 1. Orbit Cross Shuffle
         function executeTrueOrbitCrossShuffle(onComplete) {
             const activeWrappers = [];
             const activeIndices = [];
@@ -792,7 +1083,6 @@
             }
 
             if (currentStep === 1) {
-                // Step 1 -> 2: Flip FRONT
                 for (let i = 0; i < currentCards.length; i++) {
                     setTimeout(() => {
                         document.getElementById(`card-inner-${i}`)?.classList.add('is-flipped');
@@ -802,7 +1092,6 @@
                 currentStep = 2;
             } 
             else if (currentStep === 2) {
-                // Step 2 -> 3: Flip BACK
                 for (let i = 0; i < currentCards.length; i++) {
                     setTimeout(() => {
                         document.getElementById(`card-inner-${i}`)?.classList.remove('is-flipped');
@@ -812,7 +1101,6 @@
                 currentStep = 3;
             } 
             else if (currentStep === 3) {
-                // Step 3 -> 4: 1 Card Vanish
                 const vanishCard = document.getElementById(`card-wrapper-${vanishIndex}`);
                 if (vanishCard) {
                     vanishCard.classList.add('vanish');
@@ -822,12 +1110,10 @@
                 currentStep = 4;
             } 
             else if (currentStep === 4) {
-                // Step 4 -> 5: Selected Shuffle Execution
                 executeShuffleAnimation();
                 currentStep = 5;
             }
             else if (currentStep === 5) {
-                // Step 5 -> 6: FLIP FRONT & Show final 5 cards
                 let altIdx = 0;
                 for (let i = 0; i < currentCards.length; i++) {
                     if (i === vanishIndex) continue;
@@ -837,19 +1123,7 @@
                     const { svgArt, faceStyleClass, suitColorClass } = getCardContent(newCard);
 
                     frontElem.className = `card-face card-front ${faceStyleClass} ${suitColorClass}`;
-                    frontElem.innerHTML = `
-                        <div class="flex flex-col items-start font-black leading-none pl-1 pt-1">
-                            <div class="text-2xl sm:text-3xl font-cinzel">${newCard.rank}</div>
-                            <div class="text-base sm:text-lg">${newCard.suit}</div>
-                        </div>
-                        <div class="my-auto w-full px-0.5">
-                            ${svgArt}
-                        </div>
-                        <div class="flex flex-col items-end font-black leading-none transform rotate-180 pr-1 pb-1">
-                            <div class="text-2xl sm:text-3xl font-cinzel">${newCard.rank}</div>
-                            <div class="text-base sm:text-lg">${newCard.suit}</div>
-                        </div>
-                    `;
+                    frontElem.innerHTML = buildCardFrontInnerHTML(newCard, svgArt);
 
                     setTimeout(() => {
                         document.getElementById(`card-inner-${i}`)?.classList.add('is-flipped');
@@ -860,6 +1134,10 @@
                 setTimeout(() => playSound('win'), 700);
                 currentStep = 6;
                 document.getElementById('nextBtn').classList.add('hidden');
+            }
+            else if (currentStep === 6) {
+                resetMagic();
+                return;
             }
 
             updateStageUI();
