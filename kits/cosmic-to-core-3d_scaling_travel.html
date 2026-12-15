@@ -88,137 +88,138 @@
   </style>
 </head>
 <body>
-
-  <!-- 3D WebGL Canvas Container -->
+  <!-- Fullscreen 3D Viewport -->
   <div id="canvas-container"></div>
 
-  <!-- Top UI Bar -->
-  <header class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 flex flex-col sm:flex-row justify-between items-start gap-3 pointer-events-none">
-    
-    <!-- Stage Info Card -->
+  <!-- Top Header Overlay -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-4 md:p-6 flex items-start justify-between pointer-events-none">
+    <!-- Location & Altitude Card -->
     <div class="glass-panel rounded-2xl p-4 sm:p-5 max-w-md w-full sm:w-auto pointer-events-auto transition-all duration-500">
       <div class="flex flex-wrap items-center gap-2 mb-1">
         <span id="stage-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wider uppercase bg-sky-500/25 text-sky-300 border border-sky-400/30">
-          LEVEL 0 · 지평선
+          ORIGIN · LEVEL 0
         </span>
         <span id="altitude-text" class="font-orbitron text-xs sm:text-sm text-amber-300 font-bold">
-          0 m (해수면 기준)
+          0 m (기준점)
         </span>
         <span class="font-orbitron text-[10px] text-slate-300/80 bg-white/10 px-2 py-0.5 rounded-md border border-white/10">
-          Cosmic-to-earth-3d V.261123-1707
+          Cosmic-to-earth-3d V261216-0111
           <!--
-          V.261115-2142 : Initial version
-          V.261116-1549 : Varify data and apply texture for earth and moon
-          V.261123-1707 : 1) Add key for Wireless Presenter 2) Sound on when loaded
+          V261115-2142 : Initial version
+          V261116-1549 : Varify data and apply texture for earth and moon
+          V261123-1707 : 1) Add key for Wireless Presenter 2) Sound on when loaded
+		  V261216-0111 : 1) WASD LEVEL마다 오브젝트 움직임 2) IJKL 카메라 조정 3) 스크롤로 Zoom
           -->
         </span>
       </div>
-      <h1 id="stage-title" class="text-xl sm:text-2xl font-black tracking-tight text-white mb-1.5">
-        지평선 위의 나 (The Horizon)
+      <h1 id="stage-title" class="text-lg md:text-2xl font-bold tracking-tight text-white mb-1">
+        지평선 위의 나 (The Horizon - You)
       </h1>
-      <p id="stage-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed font-light">
-        화면 절반 위로는 푸른 하늘이, 아래로는 대지가 펼쳐집니다. 광활한 우주와 깊은 지구 사이, 경계에 서 있는 당신의 시선에서 여행이 시작됩니다.
+      <p id="stage-desc" class="text-xs md:text-sm text-slate-300 leading-relaxed">
+        지평선(기준점 0m) 위에 서 있는 사람의 시점(높이 약 1.5m)에서 세상을 바라봅니다. 화면 절반 위로는 하늘과 새·잠자리·벌이, 아래로는 잔디와 강아지·고양이가 보입니다. (W/A/S/D: 걷기)
       </p>
     </div>
 
-    <!-- Top-Right Utility Controls -->
-    <div class="flex items-center gap-2 self-end sm:self-start pointer-events-auto">
+    <!-- Top-Right Action Controls -->
+    <div class="flex items-center gap-2 pointer-events-auto">
       <button id="btn-sound" onclick="toggleSound()" title="사운드 켜기/끄기"
-        class="glass-panel nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-200 hover:text-white">
+        class="glass-panel nav-btn px-3.5 py-2.5 rounded-xl text-xs md:text-sm font-medium flex items-center gap-2 text-slate-200">
         <span id="sound-icon">🔇</span>
-        <span class="hidden md:inline" id="sound-label">사운드 OFF</span>
+        <span id="sound-label" class="hidden sm:inline">사운드 OFF</span>
       </button>
 
-      <button id="btn-reset" onclick="goToStage(0)" title="지평선(시작점)으로 돌아가기"
-        class="glass-panel nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-amber-300 hover:text-amber-200">
+      <button id="btn-reset" onclick="goToStage(0)" title="지평선(나) 위치로 돌아가기"
+        class="glass-panel nav-btn px-3.5 py-2.5 rounded-xl text-xs md:text-sm font-medium flex items-center gap-2 text-amber-300 border-amber-400/30">
         <span>🧍</span>
-        <span>지평선으로</span>
+        <span class="hidden sm:inline">기준점(나)</span>
       </button>
 
-      <button id="btn-fullscreen" onclick="toggleFullscreen()" title="전체화면 전환"
-        class="glass-panel nav-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-sky-500/25 border-sky-400/40 text-sky-200 hover:bg-sky-500/40">
-        <svg id="fs-icon-expand" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+      <button id="btn-fullscreen" onclick="toggleFullscreen()" title="전체화면 전환 (F)"
+        class="glass-panel nav-btn px-3.5 py-2.5 rounded-xl text-xs md:text-sm font-medium flex items-center gap-2 text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
         </svg>
-        <span id="fs-label">전체화면</span>
+        <span id="fs-label" class="hidden sm:inline">전체화면</span>
       </button>
     </div>
   </header>
 
-  <!-- Right Side Vertical Scale Navigator -->
-  <aside id="scale-sidebar" class="fixed right-2 sm:right-5 top-1/2 -translate-y-1/2 z-20 glass-panel rounded-2xl py-3 px-2 sm:px-3 flex flex-col items-center gap-1.5 max-h-[72vh] overflow-y-auto no-scrollbar pointer-events-auto">
-    <div class="text-[10px] font-orbitron text-sky-300 font-bold tracking-widest mb-1">SPACE</div>
-    <div id="stage-dots-container" class="flex flex-col items-center gap-2">
-      <!-- Dots generated dynamically via JS -->
-    </div>
-    <div class="text-[10px] font-orbitron text-orange-400 font-bold tracking-widest mt-1">CORE</div>
+  <!-- Right-Side Vertical Scale Minimap -->
+  <aside id="scale-sidebar"
+    class="fixed right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 glass-panel rounded-2xl py-3 px-2.5 flex flex-col items-center gap-1.5 pointer-events-auto max-h-[72vh] overflow-y-auto">
+    <span class="text-[10px] font-bold text-sky-400 tracking-wider mb-0.5">우주</span>
+    <div id="stage-dots-container" class="flex flex-col items-center gap-2 my-1"></div>
+    <span class="text-[10px] font-bold text-orange-400 tracking-wider mt-0.5">지구핵</span>
   </aside>
 
   <!-- Bottom Navigation Controls -->
-  <footer class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 w-full px-4 max-w-lg pointer-events-none">
-    <div class="flex items-center justify-center gap-3 sm:gap-4 w-full pointer-events-auto">
+  <footer class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2.5 pointer-events-none w-full px-4">
+    <div id="toast-msg"
+      class="opacity-0 transition-opacity duration-300 px-4 py-1.5 rounded-full bg-slate-900/85 border border-white/15 text-xs text-sky-200 shadow-lg">
+      안내 메시지
+    </div>
+
+    <div class="glass-panel rounded-2xl p-2 flex items-center gap-3 pointer-events-auto">
       <button id="btn-up" onclick="stepUp()"
-        class="glass-panel nav-btn flex-1 py-3.5 sm:py-4 px-5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 bg-gradient-to-t from-sky-900/50 to-sky-500/30 border-sky-400/40 text-white shadow-lg">
-        <span class="text-lg">▲</span>
+        class="nav-btn px-5 py-3 rounded-xl bg-sky-500/20 border border-sky-400/30 text-white font-semibold text-sm md:text-base flex items-center gap-2">
+        <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+        </svg>
         <div class="text-left">
-          <div class="leading-tight">위로 이동</div>
-          <div id="next-up-label" class="text-[11px] font-normal text-sky-200 opacity-90">도시 하늘로</div>
+          <div class="leading-none">위로 이동</div>
+          <div id="next-up-label" class="text-[11px] text-sky-300 font-normal mt-1">도시 하늘</div>
         </div>
       </button>
 
+      <div class="h-8 w-[1px] bg-white/15"></div>
+
       <button id="btn-down" onclick="stepDown()"
-        class="glass-panel nav-btn flex-1 py-3.5 sm:py-4 px-5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 bg-gradient-to-b from-amber-900/50 to-orange-600/30 border-amber-400/40 text-white shadow-lg">
-        <span class="text-lg">▼</span>
-        <div class="text-left">
-          <div class="leading-tight">아래로 이동</div>
-          <div id="next-down-label" class="text-[11px] font-normal text-amber-200 opacity-90">잔디와 곤충으로</div>
+        class="nav-btn px-5 py-3 rounded-xl bg-amber-500/20 border border-amber-400/30 text-white font-semibold text-sm md:text-base flex items-center gap-2">
+        <div class="text-right">
+          <div class="leading-none">아래로 이동</div>
+          <div id="next-down-label" class="text-[11px] text-amber-300 font-normal mt-1">잔디와 곤충</div>
         </div>
+        <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+        </svg>
       </button>
     </div>
-    <div class="text-[11px] text-slate-300/75 bg-black/40 px-3 py-1 rounded-full backdrop-blur-sm">
-      키보드 <span class="text-white font-semibold">↑ / ↓</span> · 마우스 휠 · 화면 드래그 회전 지원
+
+    <div class="text-[11px] text-slate-300/85 bg-slate-950/60 px-3.5 py-1 rounded-full backdrop-blur-sm text-center">
+      ↑/↓ 단계 이동 · W/A/S/D 대상 조작 · I/K/J/L 및 드래그 회전 · 휠 줌 · 0/B 기준점
     </div>
   </footer>
 
-  <!-- Custom Notification Toast (No alert()) -->
-  <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-panel px-4 py-2 rounded-full text-xs sm:text-sm text-sky-200 opacity-0 pointer-events-none transition-opacity duration-300">
-    메시지
-  </div>
-
 <script>
-/**
- * ============================================================================
- * COSMIC TO CORE: SCALE OF OUR WORLD (우주에서 지구핵까지: 스케일의 여행)
- * Single-File Three.js Interactive 3D Visualization
- * ============================================================================
- */
-
-// 1. STAGE DEFINITIONS (16 Stages: +7 Universe down to -8 Inner Core, with 0 as Horizon)
+// ============================================================================
+// 16 STAGES CONFIGURATION (Level +7 Universe down to Level -8 Inner Core)
+// ============================================================================
 const STAGES = [
   {
     level: 7,
     shortName: "우주 (은하군)",
-    title: "은하군과 거대 우주 (Local Group & Cosmic Web)",
-    altitude: "+1,000만 광년",
-    badge: "SPACE · LEVEL +7",
-    desc: "우리 은하와 안드로메다 은하를 비롯한 수십 개의 은하들이 중력으로 묶여 은하군을 이루고, 거대한 우주 거미줄(Cosmic Web) 속에서 빛나고 있습니다.",
-    bgColor: 0x010206,
-    fogColor: 0x010206,
-    fogDensity: 0.004,
-    camPos: [0, 18, 46],
-    camTarget: [0, 0, 0]
-  },
-  {
-    level: 6,
-    shortName: "우리 은하",
-    title: "우리 은하계 (Milky Way Galaxy)",
-    altitude: "+10만 광년",
-    badge: "SPACE · LEVEL +6",
-    desc: "약 2,000억~4,000억 개의 별들이 소용돌이치는 막대나선은하입니다. 은하 중심에서 약 2만 6천 광년 떨어진 오리온 팔에 우리의 태양이 자리하고 있습니다. 순우리말 '미리내'라고도 합니다.",
+    title: "거대 우주와 은하군 (Galaxy Cluster & Universe)",
+    altitude: "+1억 광년",
+    badge: "UNIVERSE · LEVEL +7",
+    desc: "수천억 개의 별을 품은 은하들이 거대한 중력의 그물망을 이루며 모여 있는 은하군과 관측 가능한 우주의 광활한 모습입니다.",
     bgColor: 0x030510,
     fogColor: 0x030510,
     fogDensity: 0.008,
     camPos: [0, 22, 34],
+    camTarget: [0, 0, 0]
+  },
+  {
+    level: 6,
+    shortName: "우리 은하계",
+    title: "태양이 속한 우리 은하 (The Milky Way Galaxy)",
+    altitude: "+10만 광년",
+    badge: "GALAXY · LEVEL +6",
+    desc: "지름 약 10만 광년의 거대한 막대나선은하입니다. 은하 중심에서 약 2만 6천 광년 떨어진 오리온 팔 부근에 우리의 태양이 자리하고 있습니다.",
+    bgColor: 0x040714,
+    fogColor: 0x040714,
+    fogDensity: 0.007,
+    camPos: [0, 20, 30],
     camTarget: [0, 0, 0]
   },
   {
@@ -253,7 +254,7 @@ const STAGES = [
     title: "대류권 상부와 상층운 (Upper Troposphere)",
     altitude: "+8,000 m",
     badge: "SKY · LEVEL +3",
-    desc: "대류권의 맨 꼭대기인 대류권 상부입니다. 기온이 급격히 낮아지고 제트기류가 부는 이 곳에서는 얇고 성긴 상층운(권운)들이 바람결에 스쳐 지나갑니다.",
+    desc: "대류권의 맨 꼭대기인 대류권 상부입니다. 기온이 급격히 낮아지고 제트기류가 부는 이 곳에서는 얇고 성긴 상층운(권운)들이 바람결에 스쳐 지나갑니다. (W/S: 속도 증감, A/D: 이동)",
     bgColor: 0x1d4ed8,
     fogColor: 0x60a5fa,
     fogDensity: 0.015,
@@ -279,7 +280,7 @@ const STAGES = [
     title: "하늘에서 내려다본 도시 (City Skyline)",
     altitude: "+350 m",
     badge: "SKY · LEVEL +1",
-    desc: "지평선에서 하늘로 떠오르자 수많은 건물과 도로, 강을 가로지르는 다리들과 도심 속 공원이 어우러진 활기찬 도시의 풍경이 펼쳐집니다.",
+    desc: "지평선에서 하늘로 떠오르자 수많은 건물과 도로, 강을 가로지르는 다리들과 도심 속 공원이 어우러진 활기찬 도시의 풍경이 펼쳐집니다. (W/A/S/D: 노란 차 이동)",
     bgColor: 0x38bdf8,
     fogColor: 0x7dd3fc,
     fogDensity: 0.016,
@@ -292,7 +293,7 @@ const STAGES = [
     title: "지평선 위의 나 (The Horizon - You)",
     altitude: "0 m (기준점)",
     badge: "ORIGIN · LEVEL 0",
-    desc: "지평선(기준점 0m) 위에 서 있는 사람의 시점(높이 약 1.5m)에서 세상을 바라봅니다. 화면 절반 위로는 하늘과 새·잠자리·벌이, 아래로는 잔디와 강아지·고양이가 보입니다. 광활한 우주와 깊은 지구 내부 사이, 지평선 위에 한 사람이 서 있습니다.",
+    desc: "지평선(기준점 0m) 위에 서 있는 사람의 시점(높이 약 1.5m)에서 세상을 바라봅니다. 화면 절반 위로는 하늘과 새·잠자리·벌이, 아래로는 잔디와 강아지·고양이가 보입니다. (W/A/S/D: 걷기)",
     bgColor: 0x4da6ff,
     fogColor: 0x87ceeb,
     fogDensity: 0.012,
@@ -305,7 +306,7 @@ const STAGES = [
     title: "지표면 생태계: 잔디와 곤충들 (Surface Insects)",
     altitude: "0.0 m (지표면)",
     badge: "SURFACE · LEVEL -1",
-    desc: "발밑의 작은 숲으로 내려왔습니다. 풀잎 사이로 나비가 날아다니고, 무당벌레, 그리고 영롱하게 빛나는 반딧불이가 살아 숨 쉽니다.",
+    desc: "발밑의 작은 숲으로 내려왔습니다. 풀잎 사이로 나비가 날아다니고, 무당벌레, 그리고 영롱하게 빛나는 반딧불이가 살아 숨 쉽니다. (W/A/S/D: 반딧불이 이동)",
     bgColor: 0x1a3a1a,
     fogColor: 0x1e3f20,
     fogDensity: 0.025,
@@ -318,7 +319,7 @@ const STAGES = [
     title: "지각 상부 표토층: 나무뿌리와 땅속 생물 (Soil & Roots)",
     altitude: "-2 m",
     badge: "SOIL · LEVEL -2",
-    desc: "어둡고 비옥한 흙과 자갈, 돌멩이 사이로 거대한 나무뿌리가 뻗어 있습니다. 땅속 굴에서는 개미와 애벌레, 지렁이가 부지런히 움직입니다.",
+    desc: "어둡고 비옥한 흙과 자갈, 돌멩이 사이로 거대한 나무뿌리가 뻗어 있습니다. 땅속 굴에서는 개미와 여왕개미, 애벌레, 지렁이가 부지런히 움직입니다. (W/A/S/D: 여왕개미 이동)",
     bgColor: 0x1c110a,
     fogColor: 0x1c110a,
     fogDensity: 0.03,
@@ -357,7 +358,7 @@ const STAGES = [
     title: "기반암과 인류 최고 깊이 시추기 (Bedrock & Drill)",
     altitude: "-12,262 m",
     badge: "BEDROCK · LEVEL -5",
-    desc: "단단한 화강암과 편마암(변성암)으로 이루어진 지각의 기반암입니다. 인류가 땅속으로 뚫고 내려간 최고 깊이(콜라 시추공 약 12.2km)의 다이아몬드 드릴 끝부분이 도달한 한계점입니다.",
+    desc: "단단한 화강암과 편마암(변성암)으로 이루어진 지각의 기반암입니다. 인류가 땅속으로 뚫고 내려간 최고 깊이(콜라 시추공 약 12.2km)의 다이아몬드 드릴 끝부분이 도달한 한계점입니다. (W/A/S/D: 시추기 이동)",
     bgColor: 0x111318,
     fogColor: 0x111318,
     fogDensity: 0.024,
@@ -370,7 +371,7 @@ const STAGES = [
     title: "지각 하부, 모호면과 지진 (Lower Crust & Moho)",
     altitude: "-35 km",
     badge: "MANTLE · LEVEL -6",
-    desc: "지각의 최하부(파란색 암석층)와 맨틀(밤색 암석층)이 만나는 경계면인 '모호면'(녹색)입니다. 이 깊은 곳에서는 고체 맨틀의 느린 대류가 판에 힘을 가하고, 지각 하부 암석층에 응력이 누적되다 파괴될 때(빨간색 단층면) 지진(지진파)이 발생합니다. 모호면은 지구 전체를 둥글게 감싸는 전 지구적인 층 경계이고, 섭입대는 주로 해양판이 다른 판 아래로 비스듬하게 파고들어 맨틀 속으로 침강해 들어가는 거대한 지질 구조 지역을 말합니다. 이러한 섭입대나 지각 하부의 단층 파괴로 발생하는 지진파(P파, S파)를 전 세계의 관측소에서 수집하고 분석하여 지구 내부를 간접적으로 연구합니다.",
+    desc: "지각의 최하부(파란색 암석층)와 맨틀(밤색 암석층)이 만나는 경계면인 '모호면'(녹색)입니다. 이 깊은 곳에서는 고체 맨틀의 느린 대류가 판에 힘을 가하고, 지각 하부 암석층에 응력이 누적되다 파괴될 때(빨간색 단층면) 지진(지진파)이 발생합니다.",
     bgColor: 0x1e1b4b,
     fogColor: 0x312e81,
     fogDensity: 0.024,
@@ -383,7 +384,7 @@ const STAGES = [
     title: "거대한 맨틀 대류층 (The Mantle)",
     altitude: "-1,500 km",
     badge: "MANTLE · LEVEL -7",
-    desc: "지구 부피의 약 84%를 차지하는 거대한 규산염 암석층입니다. 고체 암석이 수천 도의 초고온과 압력 속에서 점성을 가지고 아주 천천히 대류하며 대륙을 이동시킵니다. (원고리는 고온의 맨틀 물질이 상승 하강하는 맨틀 대류 순환 세포의 회전 궤도를 시각화한 것입니다)",
+    desc: "지구 부피의 약 84%를 차지하는 거대한 규산염 암석층입니다. 고체 암석이 수천 도의 초고온과 압력 속에서 점성을 가지고 아주 천천히 대류하며 대륙을 이동시킵니다.",
     bgColor: 0x3b0a04,
     fogColor: 0x3b0a04,
     fogDensity: 0.018,
@@ -405,30 +406,45 @@ const STAGES = [
   }
 ];
 
-// Find initial index (Level 0: Horizon)
 let currentStageIdx = STAGES.findIndex(s => s.level === 0);
 let isTransitioning = false;
 let transitionProgress = 0;
 let fromStageIdx = currentStageIdx;
 
-// Camera orbit interaction state
+// Camera orbit & zoom state
 let userYaw = 0;
 let userPitch = 0;
 let targetYaw = 0;
 let targetPitch = 0;
+let zoomFactor = 1.0;
+let targetZoomFactor = 1.0;
 let isDragging = false;
 let prevPointer = { x: 0, y: 0 };
+
+// Keyboard state
+const pressedKeys = new Set();
+
+// Controllable entities per level
+const levelControllers = {
+  0: null,   // Human
+  1: null,   // Yellow Car
+  3: null,   // 3 Airplanes
+  '-1': null,// Hero Firefly
+  '-2': null,// Queen Ant
+  '-5': null // Drill Assembly
+};
 
 // Three.js Globals
 let scene, camera, renderer, clock;
 let stageGroups = {};
-let animatables = []; // Functions called every frame with (elapsed, delta, stageWeights)
+let animatables = [];
 
 // Web Audio API Synthesized Sound
 let audioCtx = null;
 let soundEnabled = false;
 let ambientOsc = null;
 let ambientGain = null;
+let soundInitializedByUser = false;
 
 function showToast(msg) {
   const el = document.getElementById('toast-msg');
@@ -441,7 +457,7 @@ function showToast(msg) {
 }
 
 // ============================================================================
-// AUDIO ENGINE (Procedural Web Audio API - Zero External Files)
+// AUDIO ENGINE
 // ============================================================================
 function initAudio() {
   if (audioCtx) return;
@@ -466,7 +482,9 @@ function initAudio() {
 
 function toggleSound() {
   initAudio();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
   soundEnabled = !soundEnabled;
   const icon = document.getElementById('sound-icon');
   const label = document.getElementById('sound-label');
@@ -484,9 +502,18 @@ function toggleSound() {
   }
 }
 
+function enableSoundOnFirstInteraction() {
+  if (soundInitializedByUser) return;
+  soundInitializedByUser = true;
+  if (!soundEnabled) {
+    toggleSound();
+  } else if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
 function updateAmbientPitch(level) {
   if (!audioCtx || !ambientOsc) return;
-  // Higher pitch in space, warm middle at horizon, deep sub-bass in core
   const freq = level >= 0
     ? 110 + level * 28
     : Math.max(42, 110 + level * 8);
@@ -527,105 +554,6 @@ function createCircleGlowTexture(innerColor, outerColor, size = 128) {
   grad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
-  const tex = new THREE.CanvasTexture(canvas);
-  return tex;
-}
-
-function createEarthTexture() {
-  const w = 1024, h = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext('2d');
-
-  // Deep Ocean
-  const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
-  oceanGrad.addColorStop(0, '#1e3a8a');
-  oceanGrad.addColorStop(0.3, '#0369a1');
-  oceanGrad.addColorStop(0.5, '#0284c7');
-  oceanGrad.addColorStop(0.7, '#0369a1');
-  oceanGrad.addColorStop(1, '#1e3a8a');
-  ctx.fillStyle = oceanGrad;
-  ctx.fillRect(0, 0, w, h);
-
-  function drawLandmass(points, color) {
-    ctx.beginPath();
-    ctx.moveTo(points[0][0], points[0][1]);
-    for (let i = 1; i < points.length; i++) {
-      ctx.lineTo(points[i][0], points[i][1]);
-    }
-    ctx.closePath();
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
-    ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-
-  // North America
-  drawLandmass([
-    [115, 92], [168, 76], [238, 84], [298, 108], [308, 148],
-    [274, 188], [248, 224], [236, 258], [218, 248], [198, 212],
-    [174, 174], [142, 136]
-  ], '#16a34a');
-
-  // Greenland
-  drawLandmass([
-    [328, 46], [378, 42], [394, 74], [362, 104], [332, 90]
-  ], '#e2e8f0');
-
-  // South America
-  drawLandmass([
-    [260, 266], [308, 276], [348, 316], [338, 370],
-    [308, 428], [282, 462], [268, 414], [256, 342]
-  ], '#15803d');
-
-  // Europe
-  drawLandmass([
-    [468, 92], [520, 74], [568, 88], [574, 134],
-    [544, 158], [504, 166], [472, 152], [462, 122]
-  ], '#22c55e');
-
-  // Africa
-  drawLandmass([
-    [468, 178], [528, 176], [578, 206], [595, 256],
-    [572, 326], [542, 386], [512, 382], [492, 316], [458, 256]
-  ], '#16a34a');
-
-  // Eurasia / Asia
-  drawLandmass([
-    [572, 82], [668, 68], [778, 74], [878, 92], [916, 126],
-    [866, 158], [834, 188], [806, 226], [776, 258], [736, 246],
-    [706, 272], [672, 232], [636, 218], [588, 192], [572, 138]
-  ], '#15803d');
-
-  // Korean Peninsula & Japan
-  drawLandmass([[826, 166], [838, 166], [840, 192], [828, 194]], '#4ade80');
-  drawLandmass([[856, 164], [867, 172], [858, 202], [848, 198]], '#4ade80');
-
-  // Australia & New Zealand
-  drawLandmass([
-    [786, 318], [848, 308], [886, 338], [876, 382], [822, 392], [782, 368]
-  ], '#16a34a');
-  drawLandmass([[908, 396], [922, 406], [912, 428], [900, 422]], '#4ade80');
-
-  // Desert / Arid belts (Sahara, Arabia, Central Asia, Outback)
-  ctx.fillStyle = 'rgba(202, 138, 4, 0.72)';
-  [
-    [515, 206, 46, 20],
-    [594, 204, 24, 15],
-    [695, 148, 52, 20],
-    [832, 348, 30, 16]
-  ].forEach(([dx, dy, rx, ry]) => {
-    ctx.beginPath();
-    ctx.ellipse(dx, dy, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // Polar ice caps
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(0, 0, w, 24);
-  ctx.fillRect(0, h - 24, w, 24);
-
   return new THREE.CanvasTexture(canvas);
 }
 
@@ -649,7 +577,6 @@ function initThree() {
   renderer.shadowMap.enabled = true;
   container.appendChild(renderer.domElement);
 
-  // Global Lighting
   const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
   scene.add(ambientLight);
 
@@ -657,7 +584,6 @@ function initThree() {
   dirLight.position.set(15, 25, 18);
   scene.add(dirLight);
 
-  // Create groups for each level
   STAGES.forEach(s => {
     const g = new THREE.Group();
     g.visible = (s.level === 0);
@@ -665,7 +591,6 @@ function initThree() {
     stageGroups[s.level] = g;
   });
 
-  // Build every single level's 3D environment
   buildLevel0_Horizon(stageGroups[0]);
   buildLevel1_City(stageGroups[1]);
   buildLevel2_KoreaMap(stageGroups[2]);
@@ -693,16 +618,13 @@ function initThree() {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL 0: THE HORIZON (지평선 위의 나 - 절반 하늘, 절반 땅 + 강아지, 고양이, 나비, 잠자리, 새, 벌)
+// LEVEL 0: THE HORIZON (WASD로 가운데 사람 걷기)
 // ----------------------------------------------------------------------------
 function buildLevel0_Horizon(group) {
-  // Sky dome gradient
   const skyGeo = new THREE.SphereGeometry(120, 32, 16);
   const skyMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, side: THREE.BackSide });
-  const skyDome = new THREE.Mesh(skyGeo, skyMat);
-  group.add(skyDome);
+  group.add(new THREE.Mesh(skyGeo, skyMat));
 
-  // Warm Sun on Horizon
   const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: createCircleGlowTexture('rgba(255,253,220,1)', 'rgba(253,224,71,0.35)'),
     transparent: true
@@ -711,7 +633,6 @@ function buildLevel0_Horizon(group) {
   sunSprite.scale.set(28, 28, 1);
   group.add(sunSprite);
 
-  // Upper half soft clouds
   const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
   const clouds = [];
   for (let i = 0; i < 14; i++) {
@@ -728,7 +649,6 @@ function buildLevel0_Horizon(group) {
     clouds.push({ mesh: cGroup, speed: 0.3 + Math.random() * 0.4 });
   }
 
-  // Lower Half: Vast Green Meadow / Horizon Ground Plane
   const groundGeo = new THREE.PlaneGeometry(240, 240, 32, 32);
   const groundMat = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
   const ground = new THREE.Mesh(groundGeo, groundMat);
@@ -736,7 +656,6 @@ function buildLevel0_Horizon(group) {
   ground.position.y = 0;
   group.add(ground);
 
-  // Subtle rolling hills on the horizon
   const hillMat = new THREE.MeshLambertMaterial({ color: 0x1b5e20 });
   for (let i = 0; i < 9; i++) {
     const hill = new THREE.Mesh(new THREE.SphereGeometry(12 + Math.random() * 8, 20, 12), hillMat);
@@ -745,39 +664,34 @@ function buildLevel0_Horizon(group) {
     group.add(hill);
   }
 
-  // Cross-section earth edge in foreground (subtle reminder of underground below)
   const soilCutGeo = new THREE.BoxGeometry(40, 6, 20);
   const soilCutMat = new THREE.MeshLambertMaterial({ color: 0x4e342e });
   const soilCut = new THREE.Mesh(soilCutGeo, soilCutMat);
   soilCut.position.set(0, -3.02, 0);
   group.add(soilCut);
 
-  // The Human Figure ("나" standing right on the Horizon Line)
+  // Controllable Human ("나")
   const human = new THREE.Group();
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74 });
   const shirtMat = new THREE.MeshStandardMaterial({ color: 0x0284c7 });
   const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
   const scarfMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337, emissiveIntensity: 0.3 });
 
-  // Legs
   const legGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.85, 10);
   const leftLeg = new THREE.Mesh(legGeo, pantsMat);
   leftLeg.position.set(-0.14, 0.425, 0);
   const rightLeg = new THREE.Mesh(legGeo, pantsMat);
   rightLeg.position.set(0.14, 0.425, 0);
 
-  // Torso
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.78, 12), shirtMat);
   torso.position.set(0, 1.22, 0);
 
-  // Scarf fluttering slightly
   const scarf = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.12), scarfMat);
+  scarf.position.set(0.12, 1.56, 0.05);
 
-  // Head
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 16), skinMat);
   head.position.set(0, 1.85, 0);
 
-  // Arms
   const armGeo = new THREE.CylinderGeometry(0.07, 0.06, 0.68, 8);
   const leftArm = new THREE.Mesh(armGeo, shirtMat);
   leftArm.position.set(-0.3, 1.2, 0);
@@ -786,7 +700,6 @@ function buildLevel0_Horizon(group) {
   rightArm.position.set(0.3, 1.2, 0);
   rightArm.rotation.z = -0.15;
 
-  // Glowing Aura Ring under feet
   const ringGeo = new THREE.RingGeometry(0.45, 0.55, 32);
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.8 });
   const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -797,7 +710,40 @@ function buildLevel0_Horizon(group) {
   human.position.set(0, 0, 0);
   group.add(human);
 
-  // Dog (강아지) beside human on grass
+  levelControllers[0] = (delta, elapsed) => {
+    let moveX = 0;
+    let moveZ = 0;
+    if (pressedKeys.has('KeyA')) moveX -= 1;
+    if (pressedKeys.has('KeyD')) moveX += 1;
+    if (pressedKeys.has('KeyW')) moveZ -= 1;
+    if (pressedKeys.has('KeyS')) moveZ += 1;
+
+    const isWalking = (moveX !== 0 || moveZ !== 0);
+    if (isWalking) {
+      const len = Math.hypot(moveX, moveZ);
+      const speed = 3.6 * delta;
+      human.position.x = Math.max(-12, Math.min(12, human.position.x + (moveX / len) * speed));
+      human.position.z = Math.max(-8, Math.min(6, human.position.z + (moveZ / len) * speed));
+
+      const targetAngle = Math.atan2(moveX, moveZ);
+      human.rotation.y = targetAngle;
+
+      const stride = Math.sin(elapsed * 11) * 0.55;
+      leftLeg.rotation.x = stride;
+      rightLeg.rotation.x = -stride;
+      leftArm.rotation.x = -stride * 0.7;
+      rightArm.rotation.x = stride * 0.7;
+      human.position.y = Math.abs(Math.cos(elapsed * 11)) * 0.05;
+    } else {
+      leftLeg.rotation.x *= 0.85;
+      rightLeg.rotation.x *= 0.85;
+      leftArm.rotation.x *= 0.85;
+      rightArm.rotation.x *= 0.85;
+      human.position.y = Math.abs(Math.sin(elapsed * 1.5)) * 0.02;
+    }
+  };
+
+  // Dog
   const dog = new THREE.Group();
   const dogMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
   const dogEarMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
@@ -820,7 +766,7 @@ function buildLevel0_Horizon(group) {
   dog.rotation.y = 0.35;
   group.add(dog);
 
-  // Cat (고양이) on the right side of human
+  // Cat
   const cat = new THREE.Group();
   const catMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
   const catBody = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.16), catMat);
@@ -844,7 +790,7 @@ function buildLevel0_Horizon(group) {
   cat.rotation.y = -0.4;
   group.add(cat);
 
-  // Butterflies flying in the sky (몸통 관절 기준으로 위아래로 파닥파닥 날갯짓하는 나비)
+  // Butterflies
   const skyButterflies = [];
   const bfWingColors = [0x38bdf8, 0xfbbf24, 0xf472b6];
   for (let i = 0; i < 3; i++) {
@@ -854,10 +800,8 @@ function buildLevel0_Horizon(group) {
       new THREE.MeshBasicMaterial({ color: 0x1e1b4b })
     );
     bfBody.rotation.x = Math.PI / 2;
-
     const bfWingMat = new THREE.MeshBasicMaterial({ color: bfWingColors[i], side: THREE.DoubleSide });
 
-    // 왼쪽 날개 관절(Pivot)
     const lPivot = new THREE.Group();
     const lUpper = new THREE.Mesh(new THREE.CircleGeometry(0.18, 12), bfWingMat);
     lUpper.rotation.x = -Math.PI / 2;
@@ -867,7 +811,6 @@ function buildLevel0_Horizon(group) {
     lLower.position.set(-0.12, 0, -0.09);
     lPivot.add(lUpper, lLower);
 
-    // 오른쪽 날개 관절(Pivot)
     const rPivot = new THREE.Group();
     const rUpper = new THREE.Mesh(new THREE.CircleGeometry(0.18, 12), bfWingMat);
     rUpper.rotation.x = -Math.PI / 2;
@@ -883,7 +826,7 @@ function buildLevel0_Horizon(group) {
     skyButterflies.push({ mesh: bf, lPivot, rPivot, base: bf.position.clone(), phase: i * 1.9 });
   }
 
-  // Birds flying across the sky (새 떼)
+  // Birds
   const birds = [];
   const birdMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide });
   for (let i = 0; i < 6; i++) {
@@ -898,7 +841,7 @@ function buildLevel0_Horizon(group) {
     birds.push({ mesh: bird, wL, wR, phase: i * 1.2 });
   }
 
-  // Dragonflies flying in the air (잠자리)
+  // Dragonflies
   const skyDragonflies = [];
   const wingTranslucentMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
   for (let i = 0; i < 3; i++) {
@@ -918,7 +861,7 @@ function buildLevel0_Horizon(group) {
     skyDragonflies.push({ mesh: df, w1, w2, base: df.position.clone(), phase: i * 1.7 });
   }
 
-  // Bees / Hornets flying near grass & flowers (벌)
+  // Bees
   const skyBees = [];
   for (let i = 0; i < 3; i++) {
     const bee = new THREE.Group();
@@ -942,7 +885,7 @@ function buildLevel0_Horizon(group) {
     skyBees.push({ mesh: bee, bw1, bw2, base: bee.position.clone(), phase: i * 2.1 });
   }
 
-  // Foreground grass tufts & wildflowers
+  // Grass tufts
   const tuftMat = new THREE.MeshLambertMaterial({ color: 0x4caf50 });
   for (let i = 0; i < 90; i++) {
     const blade = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.4 + Math.random() * 0.35, 5), tuftMat);
@@ -960,17 +903,15 @@ function buildLevel0_Horizon(group) {
     scarf.rotation.y = Math.sin(t * 3) * 0.25;
     scarf.rotation.z = Math.cos(t * 2.5) * 0.1;
     ring.scale.setScalar(1 + Math.sin(t * 2.5) * 0.08);
-    human.position.y = Math.abs(Math.sin(t * 1.5)) * 0.02;
+    ring.position.set(human.position.x, 0.02, human.position.z);
 
     dogTail.rotation.x = Math.sin(t * 12) * 0.4;
     catTail.rotation.x = Math.sin(t * 3.5) * 0.25;
 
-    // 나비: 위아래로 펄럭펄럭 날갯짓 + 날갯짓 박자에 맞춘 가벼운 상하 부유
     skyButterflies.forEach(b => {
       const flap = Math.sin(t * 15 + b.phase);
       b.lPivot.rotation.z = -flap * 0.95;
       b.rPivot.rotation.z = flap * 0.95;
-
       const nx = b.base.x + Math.sin(t * 1.3 + b.phase) * 1.35;
       const ny = b.base.y + Math.cos(t * 2.1 + b.phase) * 0.28 - flap * 0.05;
       b.mesh.rotation.y = Math.cos(t * 1.3 + b.phase) > 0 ? 0.5 : -0.5;
@@ -1004,10 +945,9 @@ function buildLevel0_Horizon(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL +1: CITY SKYLINE (도시 상공 - 다리 위 통행 차량 + 도심 속 작은 공원)
+// LEVEL +1: CITY SKYLINE (노란 차 1대 WASD 이동)
 // ----------------------------------------------------------------------------
 function buildLevel1_City(group) {
-  // Base terrain + River (Han River style)
   const land = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
   land.rotation.x = -Math.PI / 2;
   group.add(land);
@@ -1018,7 +958,6 @@ function buildLevel1_City(group) {
   river.position.set(0, 0.05, 2);
   group.add(river);
 
-  // Bridges over river
   const bridgeXs = [-12, 4, 18];
   const bridgeMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
   bridgeXs.forEach(bx => {
@@ -1027,7 +966,6 @@ function buildLevel1_City(group) {
     group.add(bridge);
   });
 
-  // Small City Park (도심 속 작은 공원 - 다음 단계의 잔디밭·사람과 어울리는 녹지 공간)
   const parkGroup = new THREE.Group();
   const parkLawn = new THREE.Mesh(
     new THREE.BoxGeometry(7.2, 0.14, 6.4),
@@ -1056,16 +994,12 @@ function buildLevel1_City(group) {
   parkGroup.position.set(-2.5, 0, 10.5);
   group.add(parkGroup);
 
-  // Procedural 3D City Buildings
   const bldgColors = [0x334155, 0x475569, 0x1e3a8a, 0x0f172a, 0x64748b];
   for (let i = 0; i < 160; i++) {
     const x = (Math.random() - 0.5) * 56;
     const z = (Math.random() - 0.5) * 56;
-    // Skip river zone
     if (Math.abs(z - (2 - x * 0.25)) < 6.4) continue;
-    // Skip small city park zone
     if (Math.abs(x - (-2.5)) < 4.8 && Math.abs(z - 10.5) < 4.4) continue;
-    // Skip bridge approach road axes
     if (bridgeXs.some(bx => Math.abs(x - bx) < 1.3)) continue;
 
     const distFromCenter = Math.hypot(x, z);
@@ -1084,9 +1018,46 @@ function buildLevel1_City(group) {
     group.add(bldg);
   }
 
-  // Moving traffic lights: strictly along riverbank roads OR across the 3 bridges
+  // Controllable Hero Car
+  const heroCar = new THREE.Group();
+  const heroBodyMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.5 });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.8 });
+  const wheelMat = new THREE.MeshBasicMaterial({ color: 0x09090b });
+
+  const carLower = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 2.2), heroBodyMat);
+  carLower.position.y = 0.28;
+  const carCabin = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.28, 1.1), cabinMat);
+  carCabin.position.set(0, 0.55, -0.1);
+  heroCar.add(carLower, carCabin);
+
+  [[-0.55, 0.18, 0.65], [0.55, 0.18, 0.65], [-0.55, 0.18, -0.65], [0.55, 0.18, -0.65]].forEach(([wx, wy, wz]) => {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 12), wheelMat);
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(wx, wy, wz);
+    heroCar.add(wheel);
+  });
+
+  heroCar.position.set(0, 0.08, 10.5);
+  group.add(heroCar);
+
+  levelControllers[1] = (delta) => {
+    let mx = 0;
+    let mz = 0;
+    if (pressedKeys.has('KeyA')) mx -= 1;
+    if (pressedKeys.has('KeyD')) mx += 1;
+    if (pressedKeys.has('KeyW')) mz -= 1;
+    if (pressedKeys.has('KeyS')) mz += 1;
+
+    if (mx !== 0 || mz !== 0) {
+      const len = Math.hypot(mx, mz);
+      const driveSpeed = 12 * delta;
+      heroCar.position.x = Math.max(-28, Math.min(28, heroCar.position.x + (mx / len) * driveSpeed));
+      heroCar.position.z = Math.max(-24, Math.min(24, heroCar.position.z + (mz / len) * driveSpeed));
+      heroCar.rotation.y = Math.atan2(mx, mz);
+    }
+  };
+
   const cars = [];
-  // 1) Cars crossing over the 3 Han River bridges (along Z axis at bridgeXs)
   bridgeXs.forEach(bx => {
     for (let k = 0; k < 6; k++) {
       const dir = k % 2 === 0 ? 1 : -1;
@@ -1100,7 +1071,6 @@ function buildLevel1_City(group) {
     }
   });
 
-  // 2) Cars driving parallel to the river on north & south riverside roads (never crossing water)
   for (let i = 0; i < 18; i++) {
     const isNorth = i % 2 === 0;
     const dir = isNorth ? 1 : -1;
@@ -1133,13 +1103,11 @@ function buildLevel1_City(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL +2: KOREAN PENINSULA MAP (첫 번째 원본 실루엣 및 수작업 도시 위치 완벽 복원)
+// LEVEL +2: KOREAN PENINSULA MAP
 // ----------------------------------------------------------------------------
 function buildLevel2_KoreaMap(group) {
-  // 이전 메쉬가 겹치지 않도록 그룹 초기화
   group.clear();
 
-  // Deep Blue Sea
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshPhongMaterial({
     color: 0x0369a1,
     shininess: 60
@@ -1147,7 +1115,6 @@ function buildLevel2_KoreaMap(group) {
   sea.rotation.x = -Math.PI / 2;
   group.add(sea);
 
-  // Extruded Korean Peninsula Silhouette Shape (가장 마음에 들어 하셨던 첫 번째 원본 pts 좌표 그대로 사용)
   const shape = new THREE.Shape();
   const pts = [
     [-2.5, 11], [1.5, 12], [9.5, 13.5], [11.2, 11.5], [4.5, 8.5],
@@ -1172,7 +1139,6 @@ function buildLevel2_KoreaMap(group) {
   koreaMesh.position.set(0, 0.1, 1.5);
   group.add(koreaMesh);
 
-  // Jeju Island & Hallasan (제주도 원래 위치 복원 및 한라산 추가 - 겹침 현상 해결)
   const jeju = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 0.6, 16), landMat);
   jeju.scale.set(1.4, 1, 0.8);
   jeju.position.set(-1.5, 0.3, 12.2);
@@ -1185,7 +1151,6 @@ function buildLevel2_KoreaMap(group) {
   hallasan.position.set(-1.5, 0.8, 12.2);
   group.add(hallasan);
 
-  // Ulleungdo & Dokdo (울릉도, 독도)
   const ulleung = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.7, 10), landMat);
   ulleung.position.set(8.2, 0.35, 1.5);
   group.add(ulleung);
@@ -1194,7 +1159,6 @@ function buildLevel2_KoreaMap(group) {
   dokdo.position.set(9.8, 0.25, 2.1);
   group.add(dokdo);
 
-  // Mt. Baekdu (백두산 북녘 최북단 배치)
   const baekduGroup = new THREE.Group();
   const baekduMtn = new THREE.Mesh(
     new THREE.ConeGeometry(0.6, 1.1, 10),
@@ -1209,7 +1173,6 @@ function buildLevel2_KoreaMap(group) {
   baekduGroup.position.set(4.5, 1.0, -11.0);
   group.add(baekduGroup);
 
-  // Taebaek Mountain Range ridges (태백산맥)
   const mtnMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
   for (let i = 0; i < 24; i++) {
     const mtn = new THREE.Mesh(new THREE.ConeGeometry(0.6 + Math.random() * 0.5, 1.1 + Math.random() * 0.8, 7), mtnMat);
@@ -1217,13 +1180,12 @@ function buildLevel2_KoreaMap(group) {
     group.add(mtn);
   }
 
-  // Major Cities / Capitals (사용자님이 수작업으로 맞추셨던 원래 좌표 완벽 유지 + 부산 색상 주황빛 통일)
-    const cities = [
-    { name: 'Pyongyang', x: -3.5, z: -2.5, color: 0xfbbf24 }, // 북쪽 평양
-    { name: 'Seoul',     x: -1.8, z:  1.5, color: 0xfbbf24 }, // 중서부 서울
-    { name: 'Daejeon',   x: -1.1, z:  4.8, color: 0xfbbf24 }, // 한반도 중심 대전
-    { name: 'Gwangju',   x: -2.2, z:  7.8, color: 0xfbbf24 }, // 남서부 광주 (아래로 이동)
-    { name: 'Busan',     x:  4.2, z:  8.5, color: 0xfbbf24 }  // 남동부 부산 (아래로 이동 및 주황빛 통일)
+  const cities = [
+    { name: 'Pyongyang', x: -3.5, z: -2.5, color: 0xfbbf24 },
+    { name: 'Seoul',     x: -1.8, z:  1.5, color: 0xfbbf24 },
+    { name: 'Daejeon',   x: -1.1, z:  4.8, color: 0xfbbf24 },
+    { name: 'Gwangju',   x: -2.2, z:  7.8, color: 0xfbbf24 },
+    { name: 'Busan',     x:  4.2, z:  8.5, color: 0xfbbf24 }
   ];
   cities.forEach(c => {
     const pin = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshBasicMaterial({ color: c.color }));
@@ -1231,7 +1193,6 @@ function buildLevel2_KoreaMap(group) {
     group.add(pin);
   });
 
-  // High altitude wispy clouds drifting over Korea
   const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 });
   const mapClouds = [];
   for (let i = 0; i < 12; i++) {
@@ -1252,13 +1213,11 @@ function buildLevel2_KoreaMap(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL +3: UPPER TROPOSPHERE & HIGH CLOUDS WITH AIRPLANES (대류권 상부, 상층운 및 순항 비행기 - 지구 텍스처 적용 버전)
+// LEVEL +3: UPPER TROPOSPHERE (비행기 3대 기본 순항 + WSAD 상하좌우 이동 + 좌우 기울기)
 // ----------------------------------------------------------------------------
 function buildLevel3_Clouds(group) {
-  // 이전 메쉬가 겹치지 않도록 그룹 초기화
   group.clear();
 
-  // 대류권 상부의 얇고 퍼진 얼음 결정 구름(권운 형태) 매질
   const highCloudMat = new THREE.MeshStandardMaterial({
     color: 0xf8fafc,
     roughness: 0.95,
@@ -1291,7 +1250,6 @@ function buildLevel3_Clouds(group) {
     cloudClusters.push({ mesh: cluster, speed: 0.04 + Math.random() * 0.03 });
   }
 
-  // 순항 중인 여객기 (Airplanes) 생성
   const airplanes = [];
   const planeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.8 });
   const wingMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.6 });
@@ -1301,23 +1259,18 @@ function buildLevel3_Clouds(group) {
   for (let i = 0; i < 3; i++) {
     const planeGroup = new THREE.Group();
 
-    // 동체 (Fuselage)
     const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 2.2, 8), planeMat);
     fuselage.rotation.x = Math.PI / 2;
 
-    // 주날개 (Main Wings)
     const wings = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.04, 0.45), wingMat);
     wings.position.set(0, 0, 0.1);
 
-    // 수평 꼬리날개 (Tail wings)
     const tailWings = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.03, 0.25), wingMat);
     tailWings.position.set(0, 0.05, -0.95);
 
-    // 수직 꼬리날개 (Vertical tail)
     const tailVertical = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.35, 0.3), wingMat);
     tailVertical.position.set(0, 0.2, -0.95);
 
-    // 엔진 포드 (Engine pods)
     const engineL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), engineMat);
     engineL.rotation.x = Math.PI / 2;
     engineL.position.set(-0.5, -0.06, 0.1);
@@ -1327,34 +1280,76 @@ function buildLevel3_Clouds(group) {
 
     planeGroup.add(fuselage, wings, tailWings, tailVertical, engineL, engineR);
 
-    // 비행운 (Contrail - 양 날개 뒤와 동체 뒤로 길게 뻗는 하얀 꼬리 자국)
     const contrailL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 5), contrailMat);
     contrailL.position.set(-0.8, 0, -3.2);
     const contrailR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 5), contrailMat);
     contrailR.position.set(0.8, 0, -3.2);
     planeGroup.add(contrailL, contrailR);
 
-    // 초기 위치 및 비행 방향 설정 (서로 다른 고도와 z축 위치)
     const startX = -35 - i * 15;
     const startY = 1.5 + i * 1.2;
     const startZ = -8 - i * 12;
     planeGroup.position.set(startX, startY, startZ);
-    
-    // 수평 비행 방향으로 회전
     planeGroup.rotation.y = Math.PI / 2;
 
     group.add(planeGroup);
+    const baseSpeed = 7.2 + i * 1.8;
     airplanes.push({
       mesh: planeGroup,
-      speed: 0.12 + i * 0.03,
-      baseY: startY
+      baseSpeed,
+      baseY: startY,
+      baseZ: startZ,
+      manualYOffset: 0,
+      manualZOffset: 0,
+      bankAngle: 0
     });
   }
 
-  // 곡선 형태의 지구 표면 (실제 지구 지도 텍스처 적용)
+  levelControllers[3] = (delta) => {
+    const moveSpeedY = 8.0 * delta;
+    const moveSpeedZ = 9.0 * delta;
+
+    let deltaY = 0;
+    let deltaZ = 0;
+    let rollDir = 0;
+
+    if (pressedKeys.has('KeyW')) deltaY += moveSpeedY;
+    if (pressedKeys.has('KeyS')) deltaY -= moveSpeedY;
+    if (pressedKeys.has('KeyA')) {
+      deltaZ -= moveSpeedZ;
+      rollDir -= 1;
+    }
+    if (pressedKeys.has('KeyD')) {
+      deltaZ += moveSpeedZ;
+      rollDir += 1;
+    }
+
+    // planeGroup.rotation.y = Math.PI / 2 상태이므로 로컬 Z축 회전이 기체 좌우 뱅킹(롤링)에 해당합니다.
+    const targetBank = rollDir * 0.35;
+    const bankLerp = Math.min(1, 8.0 * delta);
+
+    airplanes.forEach((p, idx) => {
+      p.mesh.position.x += p.baseSpeed * delta;
+      if (p.mesh.position.x > 40) {
+        p.mesh.position.x = -40;
+      }
+
+      p.manualYOffset = Math.max(-5, Math.min(8, p.manualYOffset + deltaY));
+      p.manualZOffset = Math.max(-18, Math.min(18, p.manualZOffset + deltaZ));
+
+      p.mesh.position.y = p.baseY + p.manualYOffset;
+      p.mesh.position.z = p.baseZ + p.manualZOffset;
+
+      p.bankAngle += (targetBank - p.bankAngle) * bankLerp;
+      p.mesh.rotation.z = p.bankAngle;
+      void idx;
+    });
+  };
+
   const textureLoader = new THREE.TextureLoader();
-  const earthTex = textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_atmos_2048.jpg');
-  
+  const earthTex = textureLoader.load(
+    'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_atmos_2048.jpg'
+  );
   const earthCurve = new THREE.Mesh(
     new THREE.SphereGeometry(85, 32, 24),
     new THREE.MeshStandardMaterial({ map: earthTex, roughness: 0.8 })
@@ -1364,34 +1359,23 @@ function buildLevel3_Clouds(group) {
 
   animatables.push((t) => {
     if (!group.visible) return;
-    
-    // 구름 이동
-    cloudClusters.forEach(c => {
+    cloudClusters.forEach((c) => {
       c.mesh.position.x += c.speed;
       if (c.mesh.position.x > 40) c.mesh.position.x = -40;
     });
 
-    // 비행기 이동 및 미세한 상하 요동(기류 흔들림)
     airplanes.forEach((p, idx) => {
-      p.mesh.position.x += p.speed;
-      p.mesh.position.y = p.baseY + Math.sin(t * 2 + idx) * 0.05;
-      
-      // 화면 오른쪽 끝을 벗어나면 왼쪽에서 다시 등장
-      if (p.mesh.position.x > 40) {
-        p.mesh.position.x = -40;
-      }
+      p.mesh.position.y += Math.sin(t * 2 + idx) * 0.008;
     });
   });
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL +4: PLANET EARTH & MOON (지구와 달 - 실제 천체 지도 텍스처 적용 버전)
+// LEVEL +4: PLANET EARTH & MOON
 // ----------------------------------------------------------------------------
 function buildLevel4_Earth(group) {
-  // 이전 메쉬가 겹치지 않도록 그룹 초기화
   group.clear();
 
-  // Background Stars
   const starGeo = new THREE.BufferGeometry();
   const starPos = new Float32Array(1500 * 3);
   for (let i = 0; i < 4500; i++) starPos[i] = (Math.random() - 0.5) * 220;
@@ -1400,7 +1384,6 @@ function buildLevel4_Earth(group) {
 
   const textureLoader = new THREE.TextureLoader();
 
-  // 1. 지구 구체 (실제 지구 텍스처 적용)
   const earthTex = textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_atmos_2048.jpg');
   const earthMesh = new THREE.Mesh(
     new THREE.SphereGeometry(5.5, 48, 48),
@@ -1409,7 +1392,6 @@ function buildLevel4_Earth(group) {
   earthMesh.rotation.y = -2.25;
   group.add(earthMesh);
 
-  // Atmospheric Halo Glow
   const atmoSprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: createCircleGlowTexture('rgba(56,189,248,0.45)', 'rgba(2,132,199,0.12)', 256),
     transparent: true,
@@ -1418,7 +1400,6 @@ function buildLevel4_Earth(group) {
   atmoSprite.scale.set(15.2, 15.2, 1);
   group.add(atmoSprite);
 
-  // 2. 공전하는 달 (실제 달 크레이터 텍스처 적용)
   const moonPivot = new THREE.Group();
   const moonTex = textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/moon_1024.jpg');
   const moon = new THREE.Mesh(
@@ -1437,20 +1418,17 @@ function buildLevel4_Earth(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL +5: SOLAR SYSTEM (태양계 - 검은 박스 제거 및 지구 텍스처 적용 버전)
+// LEVEL +5: SOLAR SYSTEM
 // ----------------------------------------------------------------------------
 function buildLevel5_SolarSystem(group) {
-  // 이전 메쉬가 겹치지 않도록 초기화
   group.clear();
 
-  // Stars
   const starGeo = new THREE.BufferGeometry();
   const starPos = new Float32Array(2000 * 3);
   for (let i = 0; i < 6000; i++) starPos[i] = (Math.random() - 0.5) * 260;
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   group.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35 })));
 
-  // Glowing Sun
   const sun = new THREE.Mesh(
     new THREE.SphereGeometry(2.6, 32, 32),
     new THREE.MeshBasicMaterial({ color: 0xfde047 })
@@ -1461,16 +1439,14 @@ function buildLevel5_SolarSystem(group) {
     map: createCircleGlowTexture('rgba(254,240,138,1)', 'rgba(249,115,22,0.35)', 256),
     transparent: true,
     blending: THREE.AdditiveBlending,
-    depthWrite: false // 검은 박스 방지
+    depthWrite: false
   }));
   sunGlow.scale.set(13, 13, 1);
   group.add(sunGlow);
 
-  // Texture Loader for Earth
   const textureLoader = new THREE.TextureLoader();
   const earthTex = textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_atmos_2048.jpg');
 
-  // Planets Data
   const planetsData = [
     { name: 'Mercury', r: 0.32, dist: 4.2, speed: 1.6, color: 0x94a3b8 },
     { name: 'Venus', r: 0.52, dist: 5.8, speed: 1.2, color: 0xfcd34d },
@@ -1484,14 +1460,13 @@ function buildLevel5_SolarSystem(group) {
 
   const planetPivots = [];
   planetsData.forEach((p, idx) => {
-    // Orbit Ring (depthWrite: false를 주어 겹침 현상으로 인한 검은 사각형 박스 제거)
     const orbitGeo = new THREE.RingGeometry(p.dist - 0.04, p.dist + 0.04, 64);
     const orbitMat = new THREE.MeshBasicMaterial({
       color: p.isEarth ? 0x38bdf8 : 0xffffff,
       transparent: true,
       opacity: p.isEarth ? 0.55 : 0.18,
       side: THREE.DoubleSide,
-      depthWrite: false 
+      depthWrite: false
     });
     const orbitRing = new THREE.Mesh(orbitGeo, orbitMat);
     orbitRing.rotation.x = Math.PI / 2;
@@ -1500,8 +1475,7 @@ function buildLevel5_SolarSystem(group) {
     const pivot = new THREE.Group();
     pivot.rotation.y = idx * 1.1;
 
-    // 지구인 경우 실제 텍스처 적용, 그 외 행성은 기존 단색 유지
-    const meshMat = p.isEarth 
+    const meshMat = p.isEarth
       ? new THREE.MeshBasicMaterial({ map: earthTex })
       : new THREE.MeshBasicMaterial({ color: p.color });
 
@@ -1525,7 +1499,7 @@ function buildLevel5_SolarSystem(group) {
     planetPivots.push({ pivot, speed: p.speed });
   });
 
-  animatables.push((t) => {
+  animatables.push(() => {
     if (!group.visible) return;
     planetPivots.forEach(p => {
       p.pivot.rotation.y += p.speed * 0.008;
@@ -1534,7 +1508,7 @@ function buildLevel5_SolarSystem(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL +6: MILKY WAY GALAXY (우리 은하계)
+// LEVEL +6: MILKY WAY GALAXY
 // ----------------------------------------------------------------------------
 function buildLevel6_MilkyWay(group) {
   const count = 24000;
@@ -1588,7 +1562,6 @@ function buildLevel6_MilkyWay(group) {
   const galaxyPoints = new THREE.Points(galaxyGeo, galaxyMat);
   group.add(galaxyPoints);
 
-  // Galactic Core Bright Glow
   const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: createCircleGlowTexture('rgba(255,255,255,1)', 'rgba(251,191,36,0.35)', 256),
     transparent: true,
@@ -1597,7 +1570,6 @@ function buildLevel6_MilkyWay(group) {
   coreGlow.scale.set(14, 14, 1);
   group.add(coreGlow);
 
-  // "You Are Here" Solar System Marker on Orion Arm
   const sunMarker = new THREE.Mesh(
     new THREE.SphereGeometry(0.35, 12, 12),
     new THREE.MeshBasicMaterial({ color: 0xfde047 })
@@ -1612,10 +1584,9 @@ function buildLevel6_MilkyWay(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL +7: UNIVERSE / LOCAL GROUP OF GALAXIES (은하군과 우주)
+// LEVEL +7: UNIVERSE
 // ----------------------------------------------------------------------------
 function buildLevel7_Universe(group) {
-  // Deep Cosmic Web Starfield
   const bgGeo = new THREE.BufferGeometry();
   const bgPos = new Float32Array(5000 * 3);
   const bgCol = new Float32Array(5000 * 3);
@@ -1632,12 +1603,11 @@ function buildLevel7_Universe(group) {
   bgGeo.setAttribute('color', new THREE.BufferAttribute(bgCol, 3));
   group.add(new THREE.Points(bgGeo, new THREE.PointsMaterial({ size: 0.35, vertexColors: true, transparent: true, opacity: 0.85 })));
 
-  // Multiple Miniature Spiral & Elliptical Galaxies
   const miniGalaxies = [];
   const galConfigs = [
-    { pos: [0, 0, 0], scale: 1.35, color: 0x60a5fa, rot: [0.4, 0, 0.2] },        // Milky Way
-    { pos: [-16, 7, -12], scale: 1.5, color: 0xc084fc, rot: [-0.5, 0.3, 0.4] },  // Andromeda
-    { pos: [15, -6, -8], scale: 0.95, color: 0xf472b6, rot: [0.8, -0.2, 0.1] },   // Triangulum
+    { pos: [0, 0, 0], scale: 1.35, color: 0x60a5fa, rot: [0.4, 0, 0.2] },
+    { pos: [-16, 7, -12], scale: 1.5, color: 0xc084fc, rot: [-0.5, 0.3, 0.4] },
+    { pos: [15, -6, -8], scale: 0.95, color: 0xf472b6, rot: [0.8, -0.2, 0.1] },
     { pos: [-12, -10, 10], scale: 0.8, color: 0x38bdf8, rot: [0.2, 0.5, -0.3] },
     { pos: [18, 11, -18], scale: 1.1, color: 0xfbbf24, rot: [-0.3, -0.4, 0.2] },
     { pos: [4, 14, -24], scale: 0.9, color: 0xa78bfa, rot: [0.6, 0.1, 0.5] },
@@ -1679,7 +1649,6 @@ function buildLevel7_Universe(group) {
     miniGalaxies.push(pts);
   });
 
-  // Cosmic Filament Lines connecting galaxies
   const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16 });
   for (let i = 0; i < galConfigs.length - 1; i++) {
     const points = [
@@ -1699,10 +1668,9 @@ function buildLevel7_Universe(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL -1: GRASS & INSECTS (잔디와 곤충들: 꽃 위에 앉아 몸통 기준으로 날개를 움직이는 나비, 무당벌레, 반딧불이)
+// LEVEL -1: GRASS & INSECTS (반딧불이 WASD 추가 이동)
 // ----------------------------------------------------------------------------
 function buildLevelM1_GrassInsects(group) {
-  // Rich Soil Floor
   const soilFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(40, 40),
     new THREE.MeshLambertMaterial({ color: 0x3e2723 })
@@ -1710,7 +1678,6 @@ function buildLevelM1_GrassInsects(group) {
   soilFloor.rotation.x = -Math.PI / 2;
   group.add(soilFloor);
 
-  // Giant Macro Grass Blades
   const grassGreens = [0x22c55e, 0x16a34a, 0x4ade80, 0x15803d];
   for (let i = 0; i < 240; i++) {
     const h = 1.8 + Math.random() * 2.8;
@@ -1724,7 +1691,6 @@ function buildLevelM1_GrassInsects(group) {
     group.add(blade);
   }
 
-  // Wildflowers (0번 꽃은 나비가 앉을 지정 꽃으로 배치)
   const flowerColors = [0xfde047, 0xf472b6, 0xffffff, 0xc084fc];
   const perchFlowerPos = { x: -1.35, y: 2.15, z: 2.35 };
 
@@ -1753,39 +1719,33 @@ function buildLevelM1_GrassInsects(group) {
     group.add(fGroup);
   }
 
-  // 1) BUTTERFLY (꽃송이 위에 앉아 몸통 관절을 축으로 접힌 날개를 천천히 움직이는 나비)
   const butterfly = new THREE.Group();
   const bfBody = new THREE.Mesh(
     new THREE.CylinderGeometry(0.035, 0.025, 0.45, 8),
     new THREE.MeshBasicMaterial({ color: 0x1e1b4b })
   );
   bfBody.rotation.x = Math.PI / 2;
-
   const wingMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
 
-  // 왼쪽 날개 관절(Pivot): 몸통(x=0)에 위치
   const leftWingPivot = new THREE.Group();
   const leftWing = new THREE.Mesh(new THREE.CircleGeometry(0.38, 14), wingMat);
-  // 날개 뿌리가 몸통(0,0,0)에 닿도록 위쪽(+Y)으로 반지름만큼 오프셋
   leftWing.position.set(0, 0.35, -0.02);
   leftWing.rotation.y = Math.PI / 2;
   leftWingPivot.add(leftWing);
-  leftWingPivot.rotation.z = 0.14; // 위로 접힌 기본 각도
+  leftWingPivot.rotation.z = 0.14;
 
-  // 오른쪽 날개 관절(Pivot): 몸통(x=0)에 위치
   const rightWingPivot = new THREE.Group();
   const rightWing = new THREE.Mesh(new THREE.CircleGeometry(0.38, 14), wingMat);
   rightWing.position.set(0, 0.35, -0.02);
   rightWing.rotation.y = Math.PI / 2;
   rightWingPivot.add(rightWing);
-  rightWingPivot.rotation.z = -0.14; // 위로 접힌 기본 각도
+  rightWingPivot.rotation.z = -0.14;
 
   butterfly.add(bfBody, leftWingPivot, rightWingPivot);
   butterfly.position.set(perchFlowerPos.x, perchFlowerPos.y + 0.16, perchFlowerPos.z);
   butterfly.rotation.y = 0.55;
   group.add(butterfly);
 
-  // 2) LADYBUG (무당벌레 - red shell with black dots)
   const ladybug = new THREE.Group();
   const lbShell = new THREE.Mesh(
     new THREE.SphereGeometry(0.35, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -1803,53 +1763,80 @@ function buildLevelM1_GrassInsects(group) {
   ladybug.position.set(-0.6, 0.4, 3.6);
   group.add(ladybug);
 
-  // 3) FIREFLIES (반딧불이 - glowing bioluminescent abdomen)
   const fireflies = [];
   for (let i = 0; i < 16; i++) {
+    const isHero = (i === 0);
     const ff = new THREE.Group();
     const bulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.09, 10, 10),
-      new THREE.MeshBasicMaterial({ color: 0xd9f99d })
+      new THREE.SphereGeometry(isHero ? 0.14 : 0.09, 10, 10),
+      new THREE.MeshBasicMaterial({ color: isHero ? 0xfef08a : 0xd9f99d })
     );
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: createCircleGlowTexture('rgba(217,249,157,1)', 'rgba(163,230,53,0.25)'),
+      map: createCircleGlowTexture(
+        isHero ? 'rgba(254,240,138,1)' : 'rgba(217,249,157,1)',
+        isHero ? 'rgba(250,204,21,0.45)' : 'rgba(163,230,53,0.25)'
+      ),
       transparent: true,
       blending: THREE.AdditiveBlending
     }));
-    glow.scale.set(0.9, 0.9, 1);
+    glow.scale.set(isHero ? 1.4 : 0.9, isHero ? 1.4 : 0.9, 1);
     ff.add(bulb, glow);
-    ff.position.set((Math.random() - 0.5) * 11, 0.8 + Math.random() * 2.6, (Math.random() - 0.3) * 8);
+    const initPos = isHero
+      ? new THREE.Vector3(0.4, 1.8, 3.2)
+      : new THREE.Vector3((Math.random() - 0.5) * 11, 0.8 + Math.random() * 2.6, (Math.random() - 0.3) * 8);
+    ff.position.copy(initPos);
     group.add(ff);
-    fireflies.push({ mesh: ff, phase: Math.random() * Math.PI * 2, basePos: ff.position.clone() });
+    fireflies.push({
+      mesh: ff,
+      phase: Math.random() * Math.PI * 2,
+      basePos: initPos.clone(),
+      extraOffset: new THREE.Vector3(0, 0, 0),
+      isHero
+    });
   }
+
+  const heroFirefly = fireflies[0];
+
+  levelControllers['-1'] = (delta) => {
+    let dx = 0, dy = 0;
+    if (pressedKeys.has('KeyA')) dx -= 1;
+    if (pressedKeys.has('KeyD')) dx += 1;
+    if (pressedKeys.has('KeyW')) dy += 1;
+    if (pressedKeys.has('KeyS')) dy -= 1;
+
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      const moveSpd = 3.2 * delta;
+      heroFirefly.extraOffset.x = Math.max(-5, Math.min(5, heroFirefly.extraOffset.x + (dx / len) * moveSpd));
+      heroFirefly.extraOffset.y = Math.max(-1.2, Math.min(2.5, heroFirefly.extraOffset.y + (dy / len) * moveSpd));
+    }
+  };
 
   animatables.push((t) => {
     if (!group.visible) return;
 
-    // 꽃 위에 앉은 나비가 몸통(Pivot)을 기준으로 접힌 날개를 천천히 열었다 접음
-    const wingAngle = 0.12 + (Math.sin(t * 2.2) + 1) * 0.22; // 0.12 ~ 0.56 라디안 사이로 부드럽게 개폐
+    const wingAngle = 0.12 + (Math.sin(t * 2.2) + 1) * 0.22;
     leftWingPivot.rotation.z = wingAngle;
     rightWingPivot.rotation.z = -wingAngle;
 
-    // Ladybug crawl
     ladybug.position.x = -0.6 + Math.sin(t * 0.6) * 1.2;
     ladybug.rotation.y = Math.cos(t * 0.6) > 0 ? Math.PI / 2 : -Math.PI / 2;
 
-    // Fireflies pulse
     fireflies.forEach(f => {
-      f.mesh.position.y = f.basePos.y + Math.sin(t * 1.8 + f.phase) * 0.35;
-      f.mesh.position.x = f.basePos.x + Math.cos(t * 1.2 + f.phase) * 0.45;
-      const pulse = 0.65 + Math.sin(t * 4 + f.phase) * 0.35;
-      f.mesh.children[1].scale.setScalar(0.95 * pulse);
+      const autoX = Math.cos(t * 1.2 + f.phase) * 0.45;
+      const autoY = Math.sin(t * 1.8 + f.phase) * 0.35;
+      f.mesh.position.x = f.basePos.x + autoX + f.extraOffset.x;
+      f.mesh.position.y = f.basePos.y + autoY + f.extraOffset.y;
+      const pulse = (f.isHero ? 0.85 : 0.65) + Math.sin(t * 4 + f.phase) * 0.35;
+      f.mesh.children[1].scale.setScalar((f.isHero ? 1.4 : 0.95) * pulse);
     });
   });
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL -2: TOPSOIL, TREE ROOTS & SUBTERRANEAN BUGS (나무뿌리, 흙, 자갈, 개미, 애벌레, 지렁이)
+// LEVEL -2: TOPSOIL, TREE ROOTS & SUBTERRANEAN BUGS (여왕개미 WASD 이동)
 // ----------------------------------------------------------------------------
 function buildLevelM2_RootsSoil(group) {
-  // Underground Soil Backdrop
   const backWall = new THREE.Mesh(
     new THREE.PlaneGeometry(40, 26),
     new THREE.MeshLambertMaterial({ color: 0x2b1910 })
@@ -1857,7 +1844,6 @@ function buildLevelM2_RootsSoil(group) {
   backWall.position.z = -3;
   group.add(backWall);
 
-  // Branching 3D Tree Roots descending from top
   const rootMat = new THREE.MeshLambertMaterial({ color: 0x6d4c41 });
   for (let i = 0; i < 18; i++) {
     const curvePts = [
@@ -1871,7 +1857,6 @@ function buildLevelM2_RootsSoil(group) {
     group.add(tube);
   }
 
-  // Pebbles & Stones embedded in soil
   const stoneMat = new THREE.MeshLambertMaterial({ color: 0x78716c });
   for (let i = 0; i < 45; i++) {
     const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25 + Math.random() * 0.45, 0), stoneMat);
@@ -1880,13 +1865,57 @@ function buildLevelM2_RootsSoil(group) {
     group.add(stone);
   }
 
-  // Ants (개미들) - 다리 추가 및 랜덤 2차원 탐색(가다서다) 구현
+  // Queen Ant
+  const queenAnt = new THREE.Group();
+  const queenMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.4 });
+  const crownMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+
+  const qHead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), queenMat);
+  qHead.position.x = 0.24;
+  const qCrown = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 6), crownMat);
+  qCrown.position.set(0.24, 0.18, 0);
+  const qThorax = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), queenMat);
+  qThorax.position.x = 0.04;
+  const qAbdomen = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), queenMat);
+  qAbdomen.scale.set(1.35, 0.95, 0.95);
+  qAbdomen.position.x = -0.28;
+  queenAnt.add(qHead, qCrown, qThorax, qAbdomen);
+
+  for (let l = 0; l < 3; l++) {
+    const xOff = -0.1 + l * 0.1;
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.24, 0.025), queenMat);
+    legL.position.set(xOff, -0.1, 0.12);
+    legL.rotation.x = 0.5;
+    const legR = legL.clone();
+    legR.position.z = -0.12;
+    legR.rotation.x = -0.5;
+    queenAnt.add(legL, legR);
+  }
+
+  queenAnt.position.set(0, -0.5, 1.45);
+  group.add(queenAnt);
+
+  levelControllers['-2'] = (delta) => {
+    let mx = 0, my = 0;
+    if (pressedKeys.has('KeyA')) mx -= 1;
+    if (pressedKeys.has('KeyD')) mx += 1;
+    if (pressedKeys.has('KeyW')) my += 1;
+    if (pressedKeys.has('KeyS')) my -= 1;
+
+    if (mx !== 0 || my !== 0) {
+      const len = Math.hypot(mx, my);
+      const qSpeed = 3.5 * delta;
+      queenAnt.position.x = Math.max(-7.5, Math.min(7.5, queenAnt.position.x + (mx / len) * qSpeed));
+      queenAnt.position.y = Math.max(-5.5, Math.min(5.5, queenAnt.position.y + (my / len) * qSpeed));
+      queenAnt.rotation.z = Math.atan2(my, mx);
+    }
+  };
+
+  // Worker Ants
   const ants = [];
   const antMat = new THREE.MeshBasicMaterial({ color: 0x09090b });
   for (let i = 0; i < 14; i++) {
     const ant = new THREE.Group();
-    
-    // 머리, 가슴, 배
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), antMat);
     head.position.x = 0.12;
     const thorax = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), antMat);
@@ -1894,41 +1923,32 @@ function buildLevelM2_RootsSoil(group) {
     const abdomen = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), antMat);
     abdomen.position.x = -0.15;
     ant.add(head, thorax, abdomen);
-    
-    // 좌우 꺾인 더듬이 (Antennae - 무릎 꺾인 형태 구현)
+
     const createAntenna = (isLeft) => {
       const antGroup = new THREE.Group();
       antGroup.position.set(0.18, 0.03, isLeft ? 0.04 : -0.04);
-
-      // 1단 마디 (머리에서 앞쪽으로 살짝 뻗음)
       const baseSeg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.015, 0.015), antMat);
       baseSeg.position.set(0.03, 0, 0);
       antGroup.add(baseSeg);
-
-      // 2단 마디 (아래쪽 앞 방향으로 꺾여 내려감)
       const tipSeg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.015, 0.015), antMat);
       tipSeg.position.set(0.08, -0.04, 0);
-      tipSeg.rotation.z = -0.75; // 아래로 꺾이는 각도
+      tipSeg.rotation.z = -0.75;
       antGroup.add(tipSeg);
-
-      antGroup.rotation.y = isLeft ? 0.3 : -0.3; // 좌우 대칭 바깥쪽 벌어짐
+      antGroup.rotation.y = isLeft ? 0.3 : -0.3;
       return antGroup;
     };
 
-    ant.add(createAntenna(true));  // 왼쪽 더듬이
-    ant.add(createAntenna(false)); // 오른쪽 더듬이
+    ant.add(createAntenna(true));
+    ant.add(createAntenna(false));
 
-    // 3쌍의 다리 추가
     for (let l = 0; l < 3; l++) {
       const xOff = -0.06 + l * 0.06;
       const legL = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.15, 0.015), antMat);
       legL.position.set(xOff, -0.06, 0.06);
       legL.rotation.x = 0.5;
-      
       const legR = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.15, 0.015), antMat);
       legR.position.set(xOff, -0.06, -0.06);
       legR.rotation.x = -0.5;
-      
       ant.add(legL, legR);
     }
 
@@ -1944,7 +1964,6 @@ function buildLevelM2_RootsSoil(group) {
     });
   }
 
-  // Grubs / Larvae (애벌레)
   const grubMat = new THREE.MeshPhongMaterial({ color: 0xfef9c3 });
   const grubs = [];
   for (let i = 0; i < 4; i++) {
@@ -1959,7 +1978,6 @@ function buildLevelM2_RootsSoil(group) {
     grubs.push(grub);
   }
 
-  // Earthworms (지렁이)
   const wormMat = new THREE.MeshPhongMaterial({ color: 0xf472b6 });
   const worms = [];
   for (let i = 0; i < 3; i++) {
@@ -1973,23 +1991,16 @@ function buildLevelM2_RootsSoil(group) {
 
   animatables.push((t) => {
     if (!group.visible) return;
-    
-    // 개미 움직임: 랜덤 방향 탐색 및 가다 서다(Pause & Move) 연출
     ants.forEach(a => {
       if (Math.random() < 0.025) {
-        a.isPaused = Math.random() < 0.55; // 일정 확률로 멈춤/출발 결정
-        if (!a.isPaused) {
-          a.angle += (Math.random() - 0.5) * 2.0; // 진행 방향 살짝 틀기
-        }
+        a.isPaused = Math.random() < 0.55;
+        if (!a.isPaused) a.angle += (Math.random() - 0.5) * 2.0;
       }
-
       if (!a.isPaused) {
         a.mesh.position.x += Math.cos(a.angle) * a.speed;
         a.mesh.position.y += Math.sin(a.angle) * a.speed;
-        a.mesh.rotation.z = a.angle; // 이동 방향으로 몸체 회전
+        a.mesh.rotation.z = a.angle;
       }
-
-      // 화면 경계 이탈 방지 (벽에 부딪히면 각도 반사)
       if (a.mesh.position.x > 7.5) { a.angle = Math.PI - a.angle; a.mesh.position.x = 7.5; }
       if (a.mesh.position.x < -7.5) { a.angle = Math.PI - a.angle; a.mesh.position.x = -7.5; }
       if (a.mesh.position.y > 5.5) { a.angle = -a.angle; a.mesh.position.y = 5.5; }
@@ -2006,43 +2017,39 @@ function buildLevelM2_RootsSoil(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL -3: UNDERGROUND INFRASTRUCTURE (하수도, 양방향 지하철, 지하수)
+// LEVEL -3: UNDERGROUND INFRASTRUCTURE
 // ----------------------------------------------------------------------------
 function buildLevelM3_SubwaySewage(group) {
-  // Earth / Concrete Cross-Section Backdrop
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(42, 26), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
   wall.position.z = -3.5;
   group.add(wall);
 
-  // Upper: Concrete Sewage & Water Pipes (하수도 및 상수도) - 투명도 및 depthWrite 설정
-  const pipeMat = new THREE.MeshStandardMaterial({ 
-    color: 0x64748b, 
+  const pipeMat = new THREE.MeshStandardMaterial({
+    color: 0x64748b,
     roughness: 0.6,
     transparent: true,
     opacity: 0.35,
-    depthWrite: false // 각도에 따른 투명도 깨짐 현상 방지
+    depthWrite: false
   });
   const mainPipe = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 24, 24, 1, true), pipeMat);
   mainPipe.rotation.z = Math.PI / 2;
   mainPipe.position.set(0, 2.7, 0);
   group.add(mainPipe);
 
-  // Flowing blue water inside pipe - 아래로 불룩한 반원기둥 형태 (하단 180도 부채꼴)
   const waterGeo = new THREE.CylinderGeometry(0.95, 0.95, 23.8, 16, 1, false, Math.PI, Math.PI);
   waterGeo.rotateZ(Math.PI / 2);
   const waterStream = new THREE.Mesh(
     waterGeo,
-    new THREE.MeshPhongMaterial({ 
-      color: 0x0ea5e9, 
-      transparent: true, 
+    new THREE.MeshPhongMaterial({
+      color: 0x0ea5e9,
+      transparent: true,
       opacity: 0.85,
-      side: THREE.DoubleSide 
+      side: THREE.DoubleSide
     })
   );
   waterStream.position.set(0, 2.7, 0);
   group.add(waterStream);
 
-  // Middle: Subway Tunnel & Dual-Direction Moving Trains (좌->우, 우->좌 양방향 지하철)
   const tunnelArch = new THREE.Mesh(
     new THREE.CylinderGeometry(2.4, 2.4, 26, 24, 1, true, 0, Math.PI),
     new THREE.MeshStandardMaterial({ color: 0x334155, side: THREE.DoubleSide })
@@ -2075,7 +2082,6 @@ function buildLevelM3_SubwaySewage(group) {
       tGroup.add(win);
     }
 
-    // 전조등 추가 (헤드라이트)
     const headlight = new THREE.Mesh(
       new THREE.SphereGeometry(0.15, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffffff })
@@ -2085,17 +2091,14 @@ function buildLevelM3_SubwaySewage(group) {
     return tGroup;
   }
 
-  // Train 1: Left -> Right (앞쪽 선로)
   const trainLR = createSubwayTrain(0x2563eb, 1);
   trainLR.position.set(-5, -0.9, 0.85);
   group.add(trainLR);
 
-  // Train 2: Right -> Left (뒤쪽 복선 선로)
   const trainRL = createSubwayTrain(0x10b981, -1);
   trainRL.position.set(6, -0.9, -0.85);
   group.add(trainRL);
 
-  // Lower: Natural Groundwater Aquifer (지하수맥)
   const aquifer = new THREE.Mesh(
     new THREE.BoxGeometry(26, 1.3, 3.5),
     new THREE.MeshPhongMaterial({ color: 0x0284c7, transparent: true, opacity: 0.75 })
@@ -2105,11 +2108,9 @@ function buildLevelM3_SubwaySewage(group) {
 
   animatables.push((t) => {
     if (!group.visible) return;
-    // Left to Right
     trainLR.position.x += 0.085;
     if (trainLR.position.x > 13.5) trainLR.position.x = -13.5;
 
-    // Right to Left
     trainRL.position.x -= 0.085;
     if (trainRL.position.x < -13.5) trainRL.position.x = 13.5;
 
@@ -2118,27 +2119,20 @@ function buildLevelM3_SubwaySewage(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL -4: SEDIMENTARY STRATA, FOSSILS, COAL & OIL (퇴적층, 화석, 석탄, 석유)
+// LEVEL -4: SEDIMENTARY STRATA, FOSSILS, COAL & OIL
 // ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-// LEVEL -4: STRATA & FOSSILS (퇴적층과 화석·지하자원 - 나선형 암모나이트 적용 버전)
-// ----------------------------------------------------------------------------
-
-// 암모나이트 나선 껍데기 경로 커브 정의
 class AmmoniteSpiralCurve extends THREE.Curve {
   getPoint(t, optionalTarget = new THREE.Vector3()) {
-    const angle = t * Math.PI * 5.5; // 약 2.7바퀴 회전
-    const r = 0.04 + Math.pow(t, 1.2) * 0.48; // 바깥으로 갈수록 커지는 나선 반경
-    const x = Math.cos(angle) * r;
-    const y = Math.sin(angle) * r;
-    return optionalTarget.set(x, y, 0);
+    const angle = t * Math.PI * 5.5;
+    const r = 0.04 + Math.pow(t, 1.2) * 0.48;
+    return optionalTarget.set(Math.cos(angle) * r, Math.sin(angle) * r, 0);
   }
 }
 
 function buildLevelM4_StrataFossils(group) {
   const layerColors = [0x92400e, 0xb45309, 0x78350f, 0x1c1917, 0xa16207, 0x451a03];
   for (let i = 0; i < 6; i++) {
-    const isCoal = (i === 3); // Dark shimmering coal seam
+    const isCoal = (i === 3);
     const layer = new THREE.Mesh(
       new THREE.BoxGeometry(32, 1.75, 4),
       new THREE.MeshStandardMaterial({
@@ -2151,18 +2145,16 @@ function buildLevelM4_StrataFossils(group) {
     group.add(layer);
   }
 
-  // Ammonite Spiral Fossils (나선형 암모나이트 화석)
   const fossilMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.4 });
   [[-3.6, 2.5], [3.8, 0.8]].forEach(([fx, fy], idx) => {
     const spiralPath = new AmmoniteSpiralCurve();
     const ammoniteGeo = new THREE.TubeGeometry(spiralPath, 80, 0.08, 10, false);
     const ammonite = new THREE.Mesh(ammoniteGeo, fossilMat);
     ammonite.position.set(fx, fy, 1.15);
-    ammonite.rotation.z = idx === 0 ? 0.4 : -0.5; // 화석마다 살짝 회전 각도를 주어 자연스럽게 연출
+    ammonite.rotation.z = idx === 0 ? 0.4 : -0.5;
     group.add(ammonite);
   });
 
-  // Dinosaur Bone / Rib Fossil (공룡 뼈 화석)
   const dinoGroup = new THREE.Group();
   const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.8, 8), fossilMat);
   spine.rotation.z = Math.PI / 2;
@@ -2175,7 +2167,6 @@ function buildLevelM4_StrataFossils(group) {
   dinoGroup.position.set(0.2, 2.5, 1.15);
   group.add(dinoGroup);
 
-  // Underground Crude Oil & Gas Reservoir Pocket (석유 저류층)
   const oilPocket = new THREE.Mesh(
     new THREE.SphereGeometry(1.6, 24, 16),
     new THREE.MeshPhongMaterial({ color: 0x09090b, shininess: 100, specular: 0x38bdf8 })
@@ -2184,7 +2175,6 @@ function buildLevelM4_StrataFossils(group) {
   oilPocket.position.set(-1.5, -2.7, 1.1);
   group.add(oilPocket);
 
-  // Natural Gas bubbles above oil
   const gasPocket = new THREE.Mesh(
     new THREE.SphereGeometry(1.1, 16, 12),
     new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.45 })
@@ -2192,7 +2182,7 @@ function buildLevelM4_StrataFossils(group) {
   gasPocket.scale.set(2.2, 0.5, 0.7);
   gasPocket.position.set(-1.5, -2.0, 1.12);
   group.add(gasPocket);
-  
+
   animatables.push((t) => {
     if (!group.visible) return;
     gasPocket.material.opacity = 0.35 + Math.sin(t * 3) * 0.15;
@@ -2200,12 +2190,11 @@ function buildLevelM4_StrataFossils(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL -5: BEDROCK & DRILL (기반암과 인류 최고 깊이 시추기 - 가림 현상 완전 해결 버전)
+// LEVEL -5: BEDROCK & DRILL (시추기 WASD 이동)
 // ----------------------------------------------------------------------------
 function buildLevelM5_BedrockDrill(group) {
-  // 1. 좌우 기반암 벽면
   const wallMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-  
+
   const leftWall = new THREE.Mesh(new THREE.BoxGeometry(5, 14, 4), wallMat);
   leftWall.position.set(-4.5, 0, 0);
   group.add(leftWall);
@@ -2214,7 +2203,6 @@ function buildLevelM5_BedrockDrill(group) {
   rightWall.position.set(4.5, 0, 0);
   group.add(rightWall);
 
-  // 중앙 배경 평면 (입체 상자 대신 얇은 평면을 뒤쪽 Z = -2에 배치하여 시추기를 가리지 않음)
   const backPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(4, 14),
     new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
@@ -2222,17 +2210,16 @@ function buildLevelM5_BedrockDrill(group) {
   backPlane.position.set(0, 0, -2);
   group.add(backPlane);
 
-  // 2. 상단에서 내려오는 메탈릭 시추 파이프
+  const drillAssembly = new THREE.Group();
+
   const pipe = new THREE.Mesh(
     new THREE.CylinderGeometry(0.4, 0.4, 9, 16),
     new THREE.MeshBasicMaterial({ color: 0x64748b })
   );
   pipe.position.set(0, 5.5, 0);
-  group.add(pipe);
+  drillAssembly.add(pipe);
 
-  // 3. 회전하는 정밀 드릴 비트 (화면 상단 2/3 지점인 Y = 1.0에 명확히 노출)
   const bitGroup = new THREE.Group();
-  
   const core = new THREE.Mesh(
     new THREE.ConeGeometry(0.8, 2.5, 8),
     new THREE.MeshBasicMaterial({ color: 0xeab308 })
@@ -2249,11 +2236,9 @@ function buildLevelM5_BedrockDrill(group) {
     blade.rotation.y = (i * Math.PI) / 3;
     bitGroup.add(blade);
   }
-
   bitGroup.position.set(0, 1.0, 0);
-  group.add(bitGroup);
+  drillAssembly.add(bitGroup);
 
-  // 4. 마찰 스파크 및 암석 가루 파티클
   const sparkCount = 80;
   const sparkGeo = new THREE.BufferGeometry();
   const sparkPos = new Float32Array(sparkCount * 3);
@@ -2269,37 +2254,47 @@ function buildLevelM5_BedrockDrill(group) {
     sparkPos[i * 3 + 2] = Math.sin(angle) * r;
 
     sparkData.push({
-      angle: angle,
-      r: r,
-      y: y,
+      angle,
+      r,
+      y,
       speedY: 0.02 + Math.random() * 0.04
     });
   }
   sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
-  
+
   const sparks = new THREE.Points(
     sparkGeo,
     new THREE.PointsMaterial({ size: 0.22, color: 0xfbbf24, transparent: true, opacity: 0.9 })
   );
-  group.add(sparks);
+  drillAssembly.add(sparks);
+  group.add(drillAssembly);
 
-  let lastTime = 0;
+  levelControllers['-5'] = (delta) => {
+    let mx = 0, my = 0;
+    if (pressedKeys.has('KeyA')) mx -= 1;
+    if (pressedKeys.has('KeyD')) mx += 1;
+    if (pressedKeys.has('KeyW')) my += 1;
+    if (pressedKeys.has('KeyS')) my -= 1;
+
+    if (mx !== 0 || my !== 0) {
+      const len = Math.hypot(mx, my);
+      const drillMoveSpeed = 4.5 * delta;
+      drillAssembly.position.x = Math.max(-2.6, Math.min(2.6, drillAssembly.position.x + (mx / len) * drillMoveSpeed));
+      drillAssembly.position.y = Math.max(-3.2, Math.min(2.5, drillAssembly.position.y + (my / len) * drillMoveSpeed));
+    }
+  };
+
   let isVisibleLast = false;
 
-  // 5. 애니메이션 루프
   animatables.push((t) => {
     if (!group.visible) {
       isVisibleLast = false;
       return;
     }
     if (!isVisibleLast) {
-      lastTime = t;
       isVisibleLast = true;
       return;
     }
-
-    const delta = Math.min(t - lastTime, 0.1);
-    lastTime = t;
 
     bitGroup.rotation.y = t * 6.0;
     pipe.rotation.y = t * 3.0;
@@ -2307,79 +2302,58 @@ function buildLevelM5_BedrockDrill(group) {
 
     const posAttr = sparkGeo.attributes.position;
     for (let i = 0; i < sparkCount; i++) {
-      let d = sparkData[i];
+      const d = sparkData[i];
       d.y += d.speedY;
-      if (d.y > 1.5) {
-        d.y = 0.2;
-      }
-      const x = Math.cos(d.angle) * d.r;
-      const z = Math.sin(d.angle) * d.r;
-      posAttr.setXYZ(i, x, d.y, z);
+      if (d.y > 1.5) d.y = 0.2;
+      posAttr.setXYZ(i, Math.cos(d.angle) * d.r, d.y, Math.sin(d.angle) * d.r);
     }
     posAttr.needsUpdate = true;
   });
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL -6: LOWER CRUST, MOHO DISCONTINUITY & EARTHQUAKE FAULT (지각 하부, 모호면, 지진대)
+// LEVEL -6: LOWER CRUST, MOHO DISCONTINUITY & EARTHQUAKE FAULT
 // ----------------------------------------------------------------------------
 function buildLevelM6_CrustMagma(group) {
-  // 하부 지각 암석층 재질 (좌우 파란색 계열의 미세한 색상 차이)
   const leftCrustMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.8, flatShading: true });
   const rightCrustMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.8, flatShading: true });
-  
-  // 단면층(단층면) 재질 (빨간색, 75% 불투명도 적용)
-  const faultPlaneMat = new THREE.MeshStandardMaterial({ 
-    color: 0xf43f5e, 
-    roughness: 0.5, 
-    transparent: true, 
-    opacity: 0.75, 
-    emissive: 0x881337, 
-    emissiveIntensity: 0.3 
+  const faultPlaneMat = new THREE.MeshStandardMaterial({
+    color: 0xf43f5e,
+    roughness: 0.5,
+    transparent: true,
+    opacity: 0.75,
+    emissive: 0x881337,
+    emissiveIntensity: 0.3
   });
-  
-  // 모호면 및 맨틀 재질
   const mohoMat = new THREE.MeshBasicMaterial({ color: 0x38f8bd });
   const mantleMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.75, flatShading: true });
 
-  // 아래로 불룩한 곡선 형태의 하부 지각 그룹
   const curvedCrustGroup = new THREE.Group();
 
-  // 1. 좌측 하부 지각 블록
-  const leftCrustGeo = new THREE.BoxGeometry(15.4, 3.2, 6);
-  const leftCrust = new THREE.Mesh(leftCrustGeo, leftCrustMat);
+  const leftCrust = new THREE.Mesh(new THREE.BoxGeometry(15.4, 3.2, 6), leftCrustMat);
   leftCrust.position.set(-7.9, 1.8, 0);
-  leftCrust.rotation.z = 0.06; // 아래로 불룩한 곡선 느낌
+  leftCrust.rotation.z = 0.06;
   curvedCrustGroup.add(leftCrust);
 
-  // 2. 우측 하부 지각 블록
-  const rightCrustGeo = new THREE.BoxGeometry(15.4, 3.2, 6);
-  const rightCrust = new THREE.Mesh(rightCrustGeo, rightCrustMat);
+  const rightCrust = new THREE.Mesh(new THREE.BoxGeometry(15.4, 3.2, 6), rightCrustMat);
   rightCrust.position.set(7.9, 1.8, 0);
   rightCrust.rotation.z = -0.06;
   curvedCrustGroup.add(rightCrust);
 
-  // 3. 가운데 단면층(단층면) - 빨간색 반투명 표시
-  const faultPlaneGeo = new THREE.BoxGeometry(0.5, 3.4, 6.1);
-  const faultPlane = new THREE.Mesh(faultPlaneGeo, faultPlaneMat);
+  const faultPlane = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.4, 6.1), faultPlaneMat);
   faultPlane.position.set(0, 1.85, 0);
   curvedCrustGroup.add(faultPlane);
 
   group.add(curvedCrustGroup);
 
-  // 4. 모호면 (Moho Discontinuity - 지각과 맨틀의 경계 곡선 띠)
-  const mohoGeo = new THREE.BoxGeometry(32, 0.15, 6.1);
-  const mohoLine = new THREE.Mesh(mohoGeo, mohoMat);
+  const mohoLine = new THREE.Mesh(new THREE.BoxGeometry(32, 0.15, 6.1), mohoMat);
   mohoLine.position.set(0, 0.1, 0);
   group.add(mohoLine);
 
-  // 5. 상부 맨틀 블록 (아래쪽 밤색 영역)
-  const mantleGeo = new THREE.BoxGeometry(32, 5.0, 6);
-  const mantleBlock = new THREE.Mesh(mantleGeo, mantleMat);
+  const mantleBlock = new THREE.Mesh(new THREE.BoxGeometry(32, 5.0, 6), mantleMat);
   mantleBlock.position.set(0, -2.5, 0);
   group.add(mantleBlock);
 
-  // 6. 지진파(Seismic waves) 퍼져나가는 고리 파동 연출 (빨간색 단층면 바로 아래 진원 위치에 배치)
   const waveRings = [];
   for (let i = 0; i < 3; i++) {
     const ring = new THREE.Mesh(
@@ -2387,20 +2361,16 @@ function buildLevelM6_CrustMagma(group) {
       new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
     );
     ring.rotation.x = Math.PI / 2;
-    ring.position.set(0, 0.3, 0); // 빨간색 단층면 하단(모호면 부근)에 명확히 보이도록 배치
+    ring.position.set(0, 0.3, 0);
     group.add(ring);
     waveRings.push(ring);
   }
 
-  // 애니메이션 루프 (좌우 하부 지각의 미세한 엇갈림과 지진파 확산)
   animatables.push((t) => {
     if (!group.visible) return;
-
-    // 좌우 하부 지각 블록이 단층면을 중심으로 미세하게 상하로 엇갈리며 응력이 쌓이는 연출
     leftCrust.position.y = 1.8 + Math.sin(t * 1.5) * 0.05;
     rightCrust.position.y = 1.8 - Math.sin(t * 1.5) * 0.05;
 
-    // 지진파가 진원에서 주기적으로 퍼져나가는 효과
     waveRings.forEach((r, idx) => {
       const scale = ((t * 1.8 + idx * 0.7) % 2.8) + 0.4;
       r.scale.setScalar(scale);
@@ -2410,23 +2380,21 @@ function buildLevelM6_CrustMagma(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL -7: THE MANTLE (맨틀 대류층 - 부드러운 순환 및 스냅 현상 방지. 와이어프레임 적용으로 파티클 색상 간섭 및 깜빡임 해결)
+// LEVEL -7: THE MANTLE
 // ----------------------------------------------------------------------------
 function buildLevelM7_Mantle(group) {
-  // Thick Glowing Mantle Shell
   const mantleSphere = new THREE.Mesh(
     new THREE.SphereGeometry(9.5, 36, 36),
     new THREE.MeshBasicMaterial({ color: 0x9a3412, wireframe: true, transparent: true, opacity: 0.25 })
   );
   group.add(mantleSphere);
 
-  // Swirling Convection Current Particles
   const pCount = 2400;
   const pGeo = new THREE.BufferGeometry();
   const pPos = new Float32Array(pCount * 3);
   const pCol = new Float32Array(pCount * 3);
-  const cHot = new THREE.Color(0xef4444); // 뜨거운 상승부 (빨간색)
-  const cCold = new THREE.Color(0x3b82f6); // 차가운 하강부 (파란색)
+  const cHot = new THREE.Color(0xef4444);
+  const cCold = new THREE.Color(0x3b82f6);
 
   for (let i = 0; i < pCount; i++) {
     const theta = Math.random() * Math.PI * 2;
@@ -2438,8 +2406,8 @@ function buildLevelM7_Mantle(group) {
 
     const normalizedY = (pPos[i * 3 + 1] + 6.5) / 13.0;
     const mixColor = cCold.clone().lerp(cHot, 1.0 - Math.max(0, Math.min(1, normalizedY)));
-    pCol[i * 3] = mixColor.r; 
-    pCol[i * 3 + 1] = mixColor.g; 
+    pCol[i * 3] = mixColor.r;
+    pCol[i * 3 + 1] = mixColor.g;
     pCol[i * 3 + 2] = mixColor.b;
   }
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
@@ -2452,7 +2420,6 @@ function buildLevelM7_Mantle(group) {
   }));
   group.add(mantleParticles);
 
-  // 꺽쇠(>) 화살표 텍스처 생성 함수
   function createChevronTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 64;
@@ -2472,29 +2439,25 @@ function buildLevelM7_Mantle(group) {
   }
   const chevronTex = createChevronTexture();
 
-  // 헬퍼 함수: 와이어프레임 기반 순환 띠 생성 (내부 면 투명 필터링 문제 원천 차단)
   function createConvectionLoop(isClockwise) {
     const loopGroup = new THREE.Group();
-
     const geo = new THREE.TorusGeometry(4.2, 0.42, 16, 64);
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    
-    const colorHot = new THREE.Color(0xef4444); // 하단 뜨거운 영역 (빨강)
-    const colorCold = new THREE.Color(0x3b82f6); // 상단 차가운 영역 (파랑)
+
+    const colorHot = new THREE.Color(0xef4444);
+    const colorCold = new THREE.Color(0x3b82f6);
 
     for (let i = 0; i < pos.count; i++) {
       const y = pos.getY(i);
       const normalized = (y + 4.2) / 8.4;
       const col = colorCold.clone().lerp(colorHot, 1.0 - Math.max(0, Math.min(1, normalized)));
-      
       colors[i * 3] = col.r;
       colors[i * 3 + 1] = col.g;
       colors[i * 3 + 2] = col.b;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    
-    // wireframe: true 적용으로 내부 면을 제거하여 배경 파티클 색상 간섭 현상 완전 해결
+
     const ringMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
       vertexColors: true,
       wireframe: true,
@@ -2503,7 +2466,6 @@ function buildLevelM7_Mantle(group) {
     }));
     loopGroup.add(ringMesh);
 
-    // 원고리를 따라 움직이는 꺽쇠(>) 화살표 파티클 배치
     const arrowCount = 6;
     const arrowGeo = new THREE.PlaneGeometry(0.5, 0.5);
     const arrowsData = [];
@@ -2523,7 +2485,7 @@ function buildLevelM7_Mantle(group) {
 
       arrowsData.push({
         mesh: arrowMesh,
-        angle: angle,
+        angle,
         speed: (isClockwise ? -1 : 1) * 0.9
       });
     }
@@ -2537,7 +2499,6 @@ function buildLevelM7_Mantle(group) {
         const x = Math.cos(item.angle) * radius;
         const y = Math.sin(item.angle) * radius;
         item.mesh.position.set(x, y, 0.2);
-
         item.mesh.rotation.z = item.angle + (isClockwise ? -Math.PI / 2 : Math.PI / 2);
 
         const normalized = (y + 4.2) / 8.4;
@@ -2549,16 +2510,11 @@ function buildLevelM7_Mantle(group) {
     return loopGroup;
   }
 
-  // 좌우 두 개의 대류 순환 원고리 배치
   const plume1 = createConvectionLoop(false);
   plume1.position.x = -4.2;
-  plume1.rotation.y = 0;
-  plume1.rotation.z = 0;
 
   const plume2 = createConvectionLoop(true);
   plume2.position.x = 4.2;
-  plume2.rotation.y = 0;
-  plume2.rotation.z = 0;
 
   group.add(plume1, plume2);
 
@@ -2581,7 +2537,6 @@ function buildLevelM7_Mantle(group) {
 
     mantleParticles.rotation.y = t * 0.14;
     mantleSphere.rotation.y = -t * 0.08;
-    
     plume1.rotation.z = t * 0.45;
     plume2.rotation.z = -t * 0.45;
 
@@ -2591,17 +2546,15 @@ function buildLevelM7_Mantle(group) {
 }
 
 // ----------------------------------------------------------------------------
-// LEVEL -8: OUTER & INNER CORE (외핵과 지구 중심 내핵)
+// LEVEL -8: OUTER & INNER CORE
 // ----------------------------------------------------------------------------
 function buildLevelM8_Core(group) {
-  // Blindingly Bright Solid Iron Inner Core (~5,400°C)
   const innerCore = new THREE.Mesh(
     new THREE.SphereGeometry(2.6, 36, 36),
     new THREE.MeshBasicMaterial({ color: 0xffffff })
   );
   group.add(innerCore);
 
-  // Intense Solar-White & Golden Radiance Halo
   const coreHalo = new THREE.Sprite(new THREE.SpriteMaterial({
     map: createCircleGlowTexture('rgba(255,255,255,1)', 'rgba(251,191,36,0.55)', 256),
     transparent: true,
@@ -2610,14 +2563,12 @@ function buildLevelM8_Core(group) {
   coreHalo.scale.set(14, 14, 1);
   group.add(coreHalo);
 
-  // Swirling Liquid Iron-Nickel Outer Core Shell
   const outerCore = new THREE.Mesh(
     new THREE.SphereGeometry(5.2, 32, 32),
     new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true, transparent: true, opacity: 0.38 })
   );
   group.add(outerCore);
 
-  // Magnetic Field Energy Rings generated by the Core
   const magRings = [];
   for (let i = 0; i < 4; i++) {
     const ring = new THREE.Mesh(
@@ -2682,11 +2633,10 @@ function goToStage(targetLevel) {
   isTransitioning = true;
   transitionProgress = 0;
 
-  // Reset user drag rotation smoothly
   targetYaw = 0;
   targetPitch = 0;
+  targetZoomFactor = 1.0;
 
-  // Make both old and new stage groups visible during cinematic zoom crossfade
   STAGES.forEach((s, idx) => {
     stageGroups[s.level].visible = (idx === fromStageIdx || idx === currentStageIdx);
   });
@@ -2717,7 +2667,6 @@ function updateUI() {
   document.getElementById('stage-title').textContent = stage.title;
   document.getElementById('stage-desc').textContent = stage.desc;
 
-  // Update Up / Down Button labels & disabled states
   const btnUp = document.getElementById('btn-up');
   const btnDown = document.getElementById('btn-down');
   const nextUpLabel = document.getElementById('next-up-label');
@@ -2739,7 +2688,6 @@ function updateUI() {
     nextDownLabel.textContent = '지구 중심 도달';
   }
 
-  // Update Sidebar Dots
   STAGES.forEach((s, idx) => {
     const dot = document.getElementById(`side-dot-${idx}`);
     const label = document.getElementById(`side-label-${idx}`);
@@ -2756,7 +2704,7 @@ function updateUI() {
 }
 
 // ============================================================================
-// FULLSCREEN & INPUT CONTROLS
+// FULLSCREEN & INPUT CONTROLS (IKJL 회전, WASD 조작, 휠 줌)
 // ============================================================================
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
@@ -2772,11 +2720,7 @@ function toggleFullscreen() {
 
 function updateFullscreenButton() {
   const label = document.getElementById('fs-label');
-  if (document.fullscreenElement) {
-    label.textContent = '전체화면 종료';
-  } else {
-    label.textContent = '전체화면';
-  }
+  label.textContent = document.fullscreenElement ? '전체화면 종료' : '전체화면';
   onWindowResize();
 }
 
@@ -2788,13 +2732,16 @@ function onWindowResize() {
 }
 
 function setupInputs() {
-  // Keyboard Up/Down Arrows & F key for Fullscreen
-  // Wireless Presenter Key : ◀PageUp | ▶️PageDown, ✳️:None | 🔲b | 🔳Escape<->Shift+F5
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'PageUp') {
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    pressedKeys.add(e.code);
+
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') {
       e.preventDefault();
       stepUp();
-    } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === 'PageDown') {
+    } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
       e.preventDefault();
       stepDown();
     } else if (e.key === 'Home' || e.key === '0' || e.key === 'ArrowLeft' || e.key === 'b' || e.key === 'B') {
@@ -2804,19 +2751,20 @@ function setupInputs() {
     }
   });
 
-  // Mouse Wheel Throttle
-  let wheelCooldown = 0;
-  window.addEventListener('wheel', (e) => {
-    const now = Date.now();
-    if (now - wheelCooldown < 420) return;
-    if (Math.abs(e.deltaY) > 15) {
-      wheelCooldown = now;
-      if (e.deltaY < 0) stepUp();
-      else stepDown();
-    }
-  }, { passive: true });
+  window.addEventListener('keyup', (e) => {
+    pressedKeys.delete(e.code);
+  });
 
-  // Pointer Drag for 3D Camera Angle Exploration
+  window.addEventListener('blur', () => {
+    pressedKeys.clear();
+  });
+
+  window.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const zoomStep = e.deltaY > 0 ? 0.09 : -0.09;
+    targetZoomFactor = Math.max(0.45, Math.min(2.2, targetZoomFactor + zoomStep));
+  }, { passive: false });
+
   const canvas = renderer.domElement;
   canvas.addEventListener('pointerdown', (e) => {
     isDragging = true;
@@ -2838,8 +2786,22 @@ function setupInputs() {
   });
 }
 
+function updateContinuousControls(delta, elapsed) {
+  const rotSpeed = 1.65 * delta;
+  if (pressedKeys.has('KeyJ')) targetYaw += rotSpeed;
+  if (pressedKeys.has('KeyL')) targetYaw -= rotSpeed;
+  if (pressedKeys.has('KeyI')) targetPitch = Math.min(0.55, targetPitch + rotSpeed * 0.75);
+  if (pressedKeys.has('KeyK')) targetPitch = Math.max(-0.55, targetPitch - rotSpeed * 0.75);
+
+  const activeLevel = STAGES[currentStageIdx].level;
+  const ctrl = levelControllers[String(activeLevel)];
+  if (typeof ctrl === 'function') {
+    ctrl(delta, elapsed);
+  }
+}
+
 // ============================================================================
-// MAIN ANIMATION LOOP (Cinematic Scale Zoom & Render)
+// MAIN ANIMATION LOOP
 // ============================================================================
 function easeInOutCubic(x) {
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -2851,16 +2813,16 @@ function animate() {
   const delta = clock.getDelta();
   const elapsed = clock.getElapsedTime();
 
+  updateContinuousControls(delta, elapsed);
+
   const targetStage = STAGES[currentStageIdx];
   const fromStage = STAGES[fromStageIdx];
 
-  // Smooth Camera Zoom & Scale Morphing Transition
   if (isTransitioning) {
-    transitionProgress += delta * 1.35; // ~0.74s cinematic transition
+    transitionProgress += delta * 1.35;
     if (transitionProgress >= 1) {
       transitionProgress = 1;
       isTransitioning = false;
-      // Hide previous group cleanly
       STAGES.forEach((s, idx) => {
         stageGroups[s.level].visible = (idx === currentStageIdx);
         stageGroups[s.level].scale.setScalar(1);
@@ -2874,20 +2836,17 @@ function animate() {
       const toGroup = stageGroups[targetStage.level];
 
       if (movingUp) {
-        // Zooming out / ascending: old layer shrinks downward, new layer descends into place
         fromGroup.scale.setScalar(THREE.MathUtils.lerp(1, 0.12, ease));
         fromGroup.position.y = THREE.MathUtils.lerp(0, -14, ease);
         toGroup.scale.setScalar(THREE.MathUtils.lerp(4.5, 1, ease));
         toGroup.position.y = THREE.MathUtils.lerp(14, 0, ease);
       } else {
-        // Zooming in / descending: old layer expands past camera upward, new layer rises into view
         fromGroup.scale.setScalar(THREE.MathUtils.lerp(1, 5.5, ease));
         fromGroup.position.y = THREE.MathUtils.lerp(0, 14, ease);
         toGroup.scale.setScalar(THREE.MathUtils.lerp(0.15, 1, ease));
         toGroup.position.y = THREE.MathUtils.lerp(-14, 0, ease);
       }
 
-      // Interpolate Background & Fog colors
       const cFromBg = new THREE.Color(fromStage.bgColor);
       const cToBg = new THREE.Color(targetStage.bgColor);
       scene.background.copy(cFromBg).lerp(cToBg, ease);
@@ -2903,18 +2862,17 @@ function animate() {
     scene.fog.density = targetStage.fogDensity;
   }
 
-  // Smoothly interpolate camera position + user drag orbit
-  userYaw += (targetYaw - userYaw) * 0.08;
-  userPitch += (targetPitch - userPitch) * 0.08;
+  userYaw += (targetYaw - userYaw) * 0.12;
+  userPitch += (targetPitch - userPitch) * 0.12;
+  zoomFactor += (targetZoomFactor - zoomFactor) * 0.12;
 
   const basePos = new THREE.Vector3(...targetStage.camPos);
   const lookAtTarget = new THREE.Vector3(...targetStage.camTarget);
 
-  // Subtle idle breathing camera motion
   const breatheX = Math.sin(elapsed * 0.5) * 0.18;
   const breatheY = Math.cos(elapsed * 0.4) * 0.12;
 
-  const offset = basePos.clone().sub(lookAtTarget);
+  const offset = basePos.clone().sub(lookAtTarget).multiplyScalar(zoomFactor);
   offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), userYaw);
   offset.y += userPitch * offset.length() * 0.5;
 
@@ -2922,10 +2880,9 @@ function animate() {
   finalCamPos.x += breatheX;
   finalCamPos.y += breatheY;
 
-  camera.position.lerp(finalCamPos, 0.1);
+  camera.position.lerp(finalCamPos, 0.12);
   camera.lookAt(lookAtTarget);
 
-  // Run per-layer 3D animations
   for (let i = 0; i < animatables.length; i++) {
     animatables[i](elapsed, delta);
   }
@@ -2936,15 +2893,13 @@ function animate() {
 window.onload = function () {
   initThree();
   animate();
-  
-  // 페이지 진입 시 시도 (브라우저 정책에 따라 막힐 수 있음)
+
   try {
     toggleSound();
   } catch (e) {
     console.warn('초기 자동 사운드 재생이 브라우저 정책에 의해 제한되었습니다.', e);
   }
 
-  // 사용자가 처음 클릭/터치/키 입력할 때 사운드 활성화
   window.addEventListener('pointerdown', enableSoundOnFirstInteraction, { once: true });
   window.addEventListener('keydown', enableSoundOnFirstInteraction, { once: true });
 };
