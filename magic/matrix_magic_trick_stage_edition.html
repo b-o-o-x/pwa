@@ -65,7 +65,7 @@
 
         .grid-card-num {
             /* Dynamically scales based on card container width */
-            font-size: clamp(2rem, 38cqw, 7.5rem);
+            font-size: clamp(2rem, 42cqw, 8.5rem);
             line-height: 1;
         }
 
@@ -166,49 +166,66 @@
     <canvas id="fxCanvas" class="absolute inset-0 pointer-events-none z-40"></canvas>
 
     <!-- Top Header Stage Bar -->
-    <header class="relative z-10 w-full px-8 py-4 flex justify-between items-center glass-panel border-b border-amber-500/30">
-        <div class="flex items-center space-x-4">
-            <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-purple-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-300">
-                <span class="font-cinzel text-2xl text-slate-950">🔮</span>
+    <header class="relative z-10 w-full px-6 md:px-8 py-3.5 flex justify-between items-center glass-panel border-b border-amber-500/30">
+        <div class="flex items-center space-x-3 md:space-x-4">
+            <div class="w-11 h-11 md:w-12 md:h-12 rounded-full bg-gradient-to-tr from-amber-500 to-purple-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-300 shrink-0">
+                <span class="font-cinzel text-xl md:text-2xl text-slate-950">🔮</span>
             </div>
             <div>
-                <div class="flex items-center gap-3">
-                    <h1 class="text-2xl md:text-3xl lg:text-4xl font-cinzel font-black tracking-wider gold-gradient-text">
-                        5x5 MATRIX MAGIC <span class="text-sm md:text-base font-orbitron text-cyan-400 tracking-widest uppercase ml-3">Stage Edition</span>
+                <div class="flex items-center gap-2 md:gap-3 flex-wrap">
+                    <h1 class="text-xl md:text-3xl lg:text-4xl font-cinzel font-black tracking-wider gold-gradient-text">
+                        <span id="headerMatrixTitle">5x5 MATRIX MAGIC</span> <span class="text-xs md:text-base font-orbitron text-cyan-400 tracking-widest uppercase ml-2">Stage Edition</span>
                     </h1>
                 </div>
                 <div class="flex items-center gap-3 mt-0.5">
-                    <p class="text-xs md:text-sm text-slate-300 font-medium">관객 참여형 패리티 마인드 리딩 스테이지 마술</p>
-                    <span class="text-[10px] md:text-xs font-mono text-purple-300/80 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-800/50 font-bold">Ver. 20261026-0321</span>
+                    <p class="text-xs md:text-sm text-slate-300 font-medium hidden sm:block">관객 참여형 패리티 마인드 리딩 스테이지 마술</p>
+                    <span class="text-[10px] md:text-xs font-mono text-purple-300/80 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-800/50 font-bold">V20261216-2308
+                    <!--
+                    V261025-2622 : Initial version (일반마술가능)
+                    V261025-2721 : 1) 버전표시 2) 텍스트1,2 기본설정 변경
+                    V261216-2308 : 1) 4x4 추가 2) 이동칸수 상단 표시 3) 가이드화면 토글 4) Wireless Presentor PageDown 연동
+                    -->
+                    </span>
                 </div>
             </div>
         </div>
 
-        <div class="flex items-center space-x-4">
-            <div id="stepBadge" class="px-5 py-2 rounded-full bg-purple-950/90 border border-purple-400/50 text-sm md:text-base font-orbitron text-purple-200 flex items-center space-x-3 shadow-lg">
-                <span class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+        <div class="flex items-center space-x-2 md:space-x-3">
+            <!-- Quick Move Count Indicator for Magician (Always visible on move steps) -->
+            <div id="topMoveBadge" class="hidden px-4 md:px-5 py-1.5 md:py-2 rounded-full bg-amber-500/20 border-2 border-amber-400 text-amber-300 text-base md:text-xl font-sans font-black shadow-[0_0_20px_rgba(255,215,0,0.4)] animate-pulse">
+                <span id="topMoveText">4칸</span>
+            </div>
+
+            <div id="stepBadge" class="px-4 md:px-5 py-1.5 md:py-2 rounded-full bg-purple-950/90 border border-purple-400/50 text-xs md:text-base font-orbitron text-purple-200 flex items-center space-x-2 md:space-x-3 shadow-lg">
+                <span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-cyan-400 animate-ping"></span>
                 <span id="stepBadgeText" class="font-bold">STEP 1 / 11</span>
             </div>
 
-            <button onclick="toggleSound()" class="px-4 py-2 rounded-xl bg-slate-800/90 text-amber-400 border border-slate-700 text-sm flex items-center gap-2 hover:bg-slate-700 font-semibold cursor-pointer">
-                <i class="fa-solid fa-volume-high text-base" id="soundIcon"></i>
-                <span id="soundText" class="hidden sm:inline">사운드 ON</span>
+            <!-- Toggle Guide Panel Button -->
+            <button id="toggleGuideBtn" onclick="toggleScriptPanel()" class="px-3 md:px-4 py-2 rounded-xl bg-slate-800/90 text-cyan-300 border border-cyan-700/60 text-xs md:text-sm flex items-center gap-2 hover:bg-slate-700 font-semibold cursor-pointer" title="마술사 멘트 가이드 숨기기/표시 (H)">
+                <i class="fa-solid fa-eye-slash text-sm md:text-base" id="guideIcon"></i>
+                <span id="guideBtnText" class="hidden lg:inline">가이드 숨김</span>
+            </button>
+
+            <button onclick="toggleSound()" class="px-3 md:px-4 py-2 rounded-xl bg-slate-800/90 text-amber-400 border border-slate-700 text-xs md:text-sm flex items-center gap-2 hover:bg-slate-700 font-semibold cursor-pointer">
+                <i class="fa-solid fa-volume-high text-sm md:text-base" id="soundIcon"></i>
+                <span id="soundText" class="hidden xl:inline">사운드 ON</span>
             </button>
 
             <!-- Settings Button -->
-            <button onclick="openSettingsModal()" class="px-4 py-2 rounded-xl bg-purple-900/80 text-amber-300 border border-purple-500/50 text-sm flex items-center gap-2 hover:bg-purple-800 font-bold shadow-lg cursor-pointer" title="마술사 예언 설정">
-                <i class="fa-solid fa-gear text-base"></i>
-                <span class="hidden sm:inline">설정</span>
+            <button onclick="openSettingsModal()" class="px-3 md:px-4 py-2 rounded-xl bg-purple-900/80 text-amber-300 border border-purple-500/50 text-xs md:text-sm flex items-center gap-2 hover:bg-purple-800 font-bold shadow-lg cursor-pointer" title="마술사 예언 및 크기 설정">
+                <i class="fa-solid fa-gear text-sm md:text-base"></i>
+                <span class="hidden lg:inline">설정</span>
             </button>
 
-            <button onclick="toggleFullScreen()" class="p-2.5 rounded-xl bg-slate-800/90 text-slate-200 border border-slate-700 text-sm hover:bg-slate-700 cursor-pointer" title="전체화면 (F)">
-                <i class="fa-solid fa-expand text-lg"></i>
+            <button onclick="toggleFullScreen()" class="p-2 md:p-2.5 rounded-xl bg-slate-800/90 text-slate-200 border border-slate-700 text-sm hover:bg-slate-700 cursor-pointer" title="전체화면 (F)">
+                <i class="fa-solid fa-expand text-base md:text-lg"></i>
             </button>
         </div>
     </header>
 
     <!-- Settings Modal (Completely isolated with hidden class when closed) -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-[150] items-center justify-center bg-slate-950/85 backdrop-blur-md opacity-0 transition-opacity duration-300">
+    <div id="settingsModal" class="hidden fixed inset-0 z-[150] items-center justify-center bg-slate-950/85 backdrop-blur-md opacity-0 transition-opacity duration-300 p-4">
         <div id="settingsModalContent" class="glass-panel bg-slate-900 border-2 border-amber-500/60 rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl space-y-5 text-left relative pointer-events-auto select-text">
             <div class="flex justify-between items-center border-b border-slate-700 pb-3">
                 <h3 class="text-xl font-bold font-cinzel text-amber-300 flex items-center gap-2">
@@ -219,21 +236,17 @@
 
             <div class="space-y-4">
                 <div>
-                    <label for="settingTargetCell" class="block text-xs font-orbitron text-cyan-300 uppercase mb-1">최종 선택 타겟 번호 (패리티 홀수 전용)</label>
+                    <label for="settingGridSize" class="block text-xs font-orbitron text-cyan-300 uppercase mb-1">그리드 크기 모드 (프로젝터 환경 선택)</label>
+                    <select id="settingGridSize" onchange="onGridSizeSettingChange()" class="w-full bg-slate-950 border border-purple-500/60 rounded-xl px-4 py-2.5 text-cyan-300 font-orbitron font-bold text-base focus:outline-none focus:border-amber-400 cursor-pointer">
+                        <option value="5">5x5 매트릭스 (기본 - 7, 9, 17, 19 출발)</option>
+                        <option value="4">4x4 매트릭스 (프로젝터 확대용 - 1, 8, 9, 16 출발)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="settingTargetCell" class="block text-xs font-orbitron text-cyan-300 uppercase mb-1">최종 선택 타겟 번호 (동일 패리티 전용)</label>
                     <select id="settingTargetCell" class="w-full bg-slate-950 border border-purple-500/60 rounded-xl px-4 py-2.5 text-amber-300 font-orbitron font-bold text-lg focus:outline-none focus:border-amber-400 cursor-pointer">
-                        <option value="1">1번 칸</option>
-                        <option value="3">3번 칸</option>
-                        <option value="5">5번 칸</option>
-                        <option value="7">7번 칸</option>
-                        <option value="9">9번 칸</option>
-                        <option value="11">11번 칸</option>
-                        <option value="13" selected>13번 칸 (중앙)</option>
-                        <option value="15">15번 칸</option>
-                        <option value="17">17번 칸</option>
-                        <option value="19">19번 칸</option>
-                        <option value="21">21번 칸</option>
-                        <option value="23">23번 칸</option>
-                        <option value="25">25번 칸</option>
+                        <!-- Dynamically populated based on 4x4 or 5x5 -->
                     </select>
                 </div>
 
@@ -258,14 +271,14 @@
     <!-- Main Stage Container -->
     <main class="relative z-10 flex-1 flex flex-col md:flex-row items-stretch justify-center p-4 md:p-8 gap-6 lg:gap-8 max-w-[1800px] mx-auto w-full h-[calc(100vh-140px)]">
         
-        <!-- Script / Presenter Panel -->
-        <aside id="scriptPanel" class="w-full md:w-[420px] lg:w-[480px] glass-panel rounded-3xl p-6 border border-purple-500/40 flex flex-col justify-between shadow-2xl shrink-0">
+        <!-- Script / Presenter Panel (Toggleable with H key or header button) -->
+        <aside id="scriptPanel" class="w-full md:w-[420px] lg:w-[480px] glass-panel rounded-3xl p-6 border border-purple-500/40 flex flex-col justify-between shadow-2xl shrink-0 transition-all duration-300">
             <div>
                 <div class="flex justify-between items-center mb-4 pb-3 border-b border-purple-500/30">
                     <span class="text-sm md:text-base font-orbitron text-amber-400 tracking-wider font-bold flex items-center gap-2">
                         <i class="fa-solid fa-microphone-lines text-lg"></i> 마술사 멘트 가이드
                     </span>
-                    <span class="text-xs text-slate-400 font-mono">Space / ← →</span>
+                    <span class="text-xs text-slate-400 font-mono">Space / ← → / H</span>
                 </div>
                 
                 <h2 id="stageTitle" class="text-xl md:text-2xl font-bold text-cyan-300 mb-3">1. 이동 규칙 안내</h2>
@@ -314,43 +327,43 @@
                 </defs>
             </svg>
 
-            <!-- Expanded Dynamic 5x5 Grid Container -->
+            <!-- Expanded Dynamic Grid Container (Supports both 5x5 and 4x4) -->
             <div id="gridContainer" class="grid grid-cols-5 gap-3 md:gap-4 p-5 md:p-6 glass-panel rounded-3xl w-full h-full max-h-[82vh] aspect-square shadow-2xl relative border-2 border-amber-500/40">
-                <!-- 25 Cells -->
+                <!-- Cells populated dynamically -->
             </div>
         </section>
     </main>
 
     <!-- Enhanced Dynamic Finale Reveal Overlay (Completely hidden when inactive) -->
-    <div id="bannerOverlay" class="hidden fixed inset-0 items-center justify-center z-[200] p-4 bg-slate-950/80 backdrop-blur-md opacity-0 transition-opacity duration-700">
-        <div id="bannerContent" class="glass-panel bg-slate-950/95 border-4 border-amber-400 rounded-3xl p-8 md:p-14 text-center w-[92%] md:w-[75%] lg:w-[70%] max-w-6xl shadow-[0_0_90px_rgba(255,215,0,0.6)] pointer-events-auto relative z-[210]">
-            <p class="text-cyan-400 font-orbitron text-base md:text-xl tracking-widest uppercase mb-3 animate-pulse font-bold">
+    <div id="bannerOverlay" class="hidden fixed inset-0 items-center justify-center z-[200] p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md opacity-0 transition-opacity duration-700">
+        <div id="bannerContent" class="glass-panel bg-slate-950/95 border-4 border-amber-400 rounded-3xl p-6 sm:p-10 md:p-14 text-center w-[95vw] max-w-[92vw] max-h-[92vh] overflow-y-auto shadow-[0_0_90px_rgba(255,215,0,0.6)] pointer-events-auto relative z-[210]">
+            <p class="text-cyan-400 font-orbitron text-sm sm:text-lg md:text-2xl tracking-widest uppercase mb-3 animate-pulse font-bold">
                 ★ SURVIVOR LOCATION & FINAL PREDICTION REVEAL ★
             </p>
             
-            <div id="winnerText" class="text-lg md:text-xl font-bold font-orbitron text-cyan-300/90 mb-4 tracking-wider bg-slate-900/80 py-2 px-6 rounded-full inline-block border border-cyan-500/40 shadow-inner">
+            <div id="winnerText" class="text-base sm:text-xl md:text-2xl lg:text-3xl font-bold font-orbitron text-cyan-300/90 mb-4 tracking-wider bg-slate-900/80 py-2.5 px-6 sm:px-8 rounded-full inline-block border border-cyan-500/40 shadow-inner">
                 관객의 최종 선택: [13번 칸]
             </div>
             
-            <!-- Text 1: Fully visible with auto scaling font size -->
-            <div id="finaleMainText1" class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black font-cinzel gold-gradient-text my-4 drop-shadow-[0_0_40px_rgba(255,215,0,0.9)] leading-tight break-words max-w-full">
+            <!-- Text 1: Scales responsively with viewport width -->
+            <div id="finaleMainText1" class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black font-cinzel gold-gradient-text my-4 sm:my-6 drop-shadow-[0_0_40px_rgba(255,215,0,0.9)] leading-tight break-words max-w-full">
                 13번 칸
             </div>
             
             <!-- Text 2: Expressive Paragraph -->
-            <div id="finaleMainText2" class="text-base md:text-xl lg:text-2xl text-slate-100 font-medium font-sans mt-6 p-5 md:p-8 rounded-2xl bg-purple-950/70 border border-purple-500/50 shadow-2xl leading-relaxed">
+            <div id="finaleMainText2" class="text-lg sm:text-2xl md:text-3xl lg:text-4xl text-slate-100 font-medium font-sans mt-6 p-6 sm:p-8 md:p-10 rounded-2xl bg-purple-950/70 border border-purple-500/50 shadow-2xl leading-relaxed">
                 수많은 자유 이동 속에서도 관객의 생각은 완벽히 예언되었습니다!
             </div>
 
-            <button type="button" onclick="resetTrick()" class="mt-8 px-8 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black text-lg transition shadow-2xl active:scale-95 cursor-pointer relative z-[220] pointer-events-auto">
+            <button type="button" onclick="resetTrick()" class="mt-8 px-8 sm:px-10 py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black text-base sm:text-xl transition shadow-2xl active:scale-95 cursor-pointer relative z-[220] pointer-events-auto">
                 <i class="fa-solid fa-rotate-right mr-2"></i> 마술 다시 시작하기
             </button>
         </div>
     </div>
 
     <!-- Bottom Stage Controller Bar -->
-    <footer class="relative z-10 w-full px-8 py-3.5 glass-panel border-t border-amber-500/30 flex items-center justify-between gap-4">
-        <div class="flex items-center space-x-6 text-xs md:text-sm text-slate-300">
+    <footer class="relative z-10 w-full px-6 md:px-8 py-3.5 glass-panel border-t border-amber-500/30 flex items-center justify-between gap-4">
+        <div class="flex items-center space-x-4 md:space-x-6 text-xs md:text-sm text-slate-300">
             <div class="flex items-center gap-2">
                 <span class="w-3.5 h-3.5 rounded bg-cyan-400 inline-block shadow"></span>
                 <span>출발 가능 위치</span>
@@ -365,16 +378,16 @@
             </div>
         </div>
 
-        <div class="flex items-center space-x-4">
-            <button onclick="prevStep()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs md:text-sm transition flex items-center gap-2 active:scale-95 shadow cursor-pointer">
+        <div class="flex items-center space-x-3 md:space-x-4">
+            <button onclick="prevStep()" class="px-4 md:px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs md:text-sm transition flex items-center gap-2 active:scale-95 shadow cursor-pointer">
                 <i class="fa-solid fa-chevron-left"></i> 이전 (←)
             </button>
             
-            <button onclick="resetTrick()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-900/60 font-bold text-xs md:text-sm transition flex items-center gap-2 active:scale-95 shadow cursor-pointer" title="리셋 (R)">
+            <button onclick="resetTrick()" class="px-4 md:px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-900/60 font-bold text-xs md:text-sm transition flex items-center gap-2 active:scale-95 shadow cursor-pointer" title="리셋 (R)">
                 <i class="fa-solid fa-rotate-right"></i> 다시시작 (R)
             </button>
 
-            <button id="nextStepBtn" onclick="nextStep()" class="px-8 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black text-sm md:text-base tracking-wide transition flex items-center gap-3 shadow-xl shadow-amber-500/30 active:scale-95 cursor-pointer">
+            <button id="nextStepBtn" onclick="nextStep()" class="px-6 md:px-8 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black text-sm md:text-base tracking-wide transition flex items-center gap-3 shadow-xl shadow-amber-500/30 active:scale-95 cursor-pointer">
                 <span id="nextBtnText">시작하기 (Space)</span>
                 <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
             </button>
@@ -385,24 +398,121 @@
     <script>
         // Global State
         let currentStep = 0;
-        const totalCells = 25;
-        let forcedTargetCell = 13; // Default 13
+        let gridSize = 5; // 5 (5x5) or 4 (4x4)
+        let totalCells = gridSize * gridSize;
+        let forcedTargetCell = 13; // Default 13 for 5x5
         let finaleText1 = "";
         let finaleText2 = "수많은 자유 이동 속에서도 관객의 생각은 완벽히 예언되었습니다!";
         let isAnimating = false;
         let soundEnabled = true;
         let isModalOpen = false;
+        let isGuideVisible = true;
 
         function getEffectiveFinaleText1() {
             return finaleText1.trim() !== "" ? finaleText1 : `${forcedTargetCell}번 칸`;
         }
 
+        function getValidStartCells() {
+            if (gridSize === 4) {
+                // 4x4 symmetric matching parity cells:
+                // 1:(0,0)->0, 8:(1,3)->4, 9:(2,0)->2, 16:(3,3)->6 (all r+c are even!)
+                return [1, 8, 9, 16];
+            }
+            return [7, 9, 17, 19]; // 5x5 inner diamond (all r+c are even!)
+        }
+
+        function getSafeTargetOptions() {
+            if (gridSize === 4) {
+                // All cells in 4x4 sharing the exact same parity (r+c even) as [1, 8, 9, 16]
+                return [
+                    { val: 1, label: "1번 칸 (좌상단)" },
+                    { val: 3, label: "3번 칸" },
+                    { val: 6, label: "6번 칸 (중앙 좌상)" },
+                    { val: 8, label: "8번 칸" },
+                    { val: 9, label: "9번 칸" },
+                    { val: 11, label: "11번 칸 (중앙 우하)" },
+                    { val: 14, label: "14번 칸" },
+                    { val: 16, label: "16번 칸 (우하단)" }
+                ];
+            }
+            return [
+                { val: 1, label: "1번 칸" },
+                { val: 3, label: "3번 칸" },
+                { val: 5, label: "5번 칸" },
+                { val: 7, label: "7번 칸" },
+                { val: 9, label: "9번 칸" },
+                { val: 11, label: "11번 칸" },
+                { val: 13, label: "13번 칸 (중앙)" },
+                { val: 15, label: "15번 칸" },
+                { val: 17, label: "17번 칸" },
+                { val: 19, label: "19번 칸" },
+                { val: 21, label: "21번 칸" },
+                { val: 23, label: "23번 칸" },
+                { val: 25, label: "25번 칸" }
+            ];
+        }
+
+        function populateTargetSelect(selectedSize, preferredVal) {
+            const tempSize = gridSize;
+            gridSize = selectedSize;
+            const options = getSafeTargetOptions();
+            gridSize = tempSize;
+
+            const selectEl = document.getElementById('settingTargetCell');
+            selectEl.innerHTML = '';
+            options.forEach(opt => {
+                const optionEl = document.createElement('option');
+                optionEl.value = opt.val;
+                optionEl.textContent = opt.label;
+                selectEl.appendChild(optionEl);
+            });
+
+            if (options.some(o => o.val === preferredVal)) {
+                selectEl.value = preferredVal;
+            } else {
+                selectEl.value = selectedSize === 4 ? 6 : 13;
+            }
+        }
+
+        function onGridSizeSettingChange() {
+            const selectedSize = parseInt(document.getElementById('settingGridSize').value, 10);
+            const defaultTarget = selectedSize === 4 ? 6 : 13;
+            populateTargetSelect(selectedSize, defaultTarget);
+        }
+
         /* ===================================================================
-           1. SETTINGS MODAL CONTROLLER (Controlled via hidden class)
+           TOGGLE GUIDE PANEL (H key or Top Button)
+           =================================================================== */
+        function toggleScriptPanel() {
+            isGuideVisible = !isGuideVisible;
+            const panel = document.getElementById('scriptPanel');
+            const icon = document.getElementById('guideIcon');
+            const btnText = document.getElementById('guideBtnText');
+
+            if (isGuideVisible) {
+                panel.classList.remove('hidden');
+                panel.classList.add('flex');
+                icon.className = "fa-solid fa-eye-slash text-sm md:text-base";
+                btnText.innerText = "가이드 숨김";
+            } else {
+                panel.classList.remove('flex');
+                panel.classList.add('hidden');
+                icon.className = "fa-solid fa-eye text-sm md:text-base";
+                btnText.innerText = "가이드 표시";
+            }
+
+            if (currentStep === 0) {
+                setTimeout(drawTutorialArrows, 50);
+            }
+        }
+
+        /* ===================================================================
+           1. SETTINGS MODAL CONTROLLER
            =================================================================== */
         function openSettingsModal() {
             isModalOpen = true;
-            document.getElementById('settingTargetCell').value = forcedTargetCell;
+            document.getElementById('settingGridSize').value = gridSize;
+            populateTargetSelect(gridSize, forcedTargetCell);
             document.getElementById('settingFinaleText1').value = finaleText1;
             document.getElementById('settingFinaleText2').value = finaleText2;
 
@@ -427,27 +537,31 @@
         }
 
         function saveSettings() {
+            gridSize = parseInt(document.getElementById('settingGridSize').value, 10);
+            totalCells = gridSize * gridSize;
             forcedTargetCell = parseInt(document.getElementById('settingTargetCell').value, 10);
             finaleText1 = document.getElementById('settingFinaleText1').value.trim();
             finaleText2 = document.getElementById('settingFinaleText2').value.trim() || "수많은 자유 이동 속에서도 관객의 생각은 완벽히 예언되었습니다!";
+
+            document.getElementById('headerMatrixTitle').innerText = `${gridSize}x${gridSize} MATRIX MAGIC`;
 
             closeSettingsModal();
             resetTrick();
         }
 
-        // Valid starting cells (all ODD parity: (r+c) is even)
-        const validStartCells = [7, 9, 17, 19];
-
-        // Build 5x5 adjacency grid
-        const gridGraph = {};
-        for (let i = 1; i <= 25; i++) {
-            gridGraph[i] = [];
-            const r = Math.floor((i - 1) / 5);
-            const c = (i - 1) % 5;
-            if (r > 0) gridGraph[i].push(i - 5);
-            if (r < 4) gridGraph[i].push(i + 5);
-            if (c > 0) gridGraph[i].push(i - 1);
-            if (c < 4) gridGraph[i].push(i + 1);
+        let gridGraph = {};
+        function buildGridGraph() {
+            gridGraph = {};
+            totalCells = gridSize * gridSize;
+            for (let i = 1; i <= totalCells; i++) {
+                gridGraph[i] = [];
+                const r = Math.floor((i - 1) / gridSize);
+                const c = (i - 1) % gridSize;
+                if (r > 0) gridGraph[i].push(i - gridSize);
+                if (r < gridSize - 1) gridGraph[i].push(i + gridSize);
+                if (c > 0) gridGraph[i].push(i - 1);
+                if (c < gridSize - 1) gridGraph[i].push(i + 1);
+            }
         }
 
         let activeEliminated = new Set();
@@ -500,14 +614,20 @@
         }
 
         function generateDynamicSequence() {
-            let attempts = 0;
-            while (attempts < 50) {
-                attempts++;
+            const startCells = getValidStartCells();
+            const startCellsStr = `[${startCells.join(', ')}]`;
+            const ruleExampleScript = gridSize === 4
+                ? "관객 여러분, 상하좌우로만 이동할 수 있습니다! 예: 1번 출발 시 1→2→1→2→3 (4칸) 또는 16번 출발 시 16→12→16→15→14 (4칸)처럼 자유롭게 왕복 가능합니다. (대각선 이동 금지!)"
+                : "관객 여러분, 상하좌우로만 이동할 수 있습니다! 예: 7번 출발 시 7→2→7→2→1 (4칸) 또는 19번 출발 시 19→20→19→20→25 (4칸)처럼 자유롭게 왕복 가능합니다. (대각선 이동 금지!)";
+
+            let bestSequence = null;
+
+            for (let attempts = 0; attempts < 120; attempts++) {
                 const sequence = [
                     {
                         step: 0,
                         title: "1. 이동 규칙 안내",
-                        script: "관객 여러분, 상하좌우로만 이동할 수 있습니다! 예: 7번 출발 시 7→2→7→2→1 (4칸) 또는 19번 출발 시 19→20→19→20→25 (4칸)처럼 자유롭게 왕복 가능합니다. (대각선 이동 금지!)",
+                        script: ruleExampleScript,
                         nextAction: "규칙 설명 완료 후 [Space]",
                         btnText: "출발 위치 지정 (Space)",
                         isDestroyStep: false
@@ -515,7 +635,7 @@
                     {
                         step: 1,
                         title: "2. 출발 위치 지정",
-                        script: "화면에 밝게 빛나는 [7, 9, 17, 19]번 칸 중 마음속으로 단 하나의 출발 위치를 선택하세요!",
+                        script: `화면에 밝게 빛나는 ${startCellsStr}번 칸 중 마음속으로 단 하나의 출발 위치를 선택하세요!`,
                         nextAction: "관객 출발위치 선택 후 [Space]",
                         btnText: "전체 그리드 공개 (Space)",
                         isDestroyStep: false
@@ -525,19 +645,22 @@
                         title: "3. 전체 판 공개",
                         script: "모든 판이 공개되었습니다. 선택하신 출발 위치에 손가락이나 시선을 고정하세요.",
                         nextAction: "1차 이동 안내 (Space)",
-                        btnText: "첫번째 4칸 이동 안내 (Space)",
+                        btnText: "첫번째 이동 안내 (Space)",
                         isDestroyStep: false
                     }
                 ];
 
                 let simEliminated = new Set();
-                let spectatorPositions = new Set(validStartCells);
+                let spectatorPositions = new Set(startCells);
                 let round = 1;
 
-                const movePattern = [4, 3, 5, 2, 3, 4, 1, 2, 3, 1, 2];
+                const movePattern = gridSize === 4
+                    ? [3, 4, 2, 3, 1, 2, 3, 1, 2]
+                    : [4, 3, 5, 2, 3, 4, 1, 2, 3, 1, 2];
                 let moveIdx = 0;
+                let stagnantCount = 0;
 
-                while (simEliminated.size < totalCells - 1) {
+                while (simEliminated.size < totalCells - 1 && stagnantCount < 15) {
                     let moveSteps = movePattern[moveIdx % movePattern.length];
                     moveIdx++;
 
@@ -556,7 +679,8 @@
                     const elims = [];
                     const tempElim = new Set(simEliminated);
 
-                    const targetElimCount = Math.min(4, Math.max(2, safeCandidates.length));
+                    const maxElimPerRound = gridSize === 4 ? 3 : 4;
+                    const targetElimCount = Math.min(maxElimPerRound, Math.max(1, safeCandidates.length));
                     for (const cell of safeCandidates) {
                         tempElim.add(cell);
                         if (isBoardConnectedAfterRemoval(tempElim)) {
@@ -567,8 +691,12 @@
                         }
                     }
 
-                    if (elims.length === 0) continue;
+                    if (elims.length === 0) {
+                        stagnantCount++;
+                        continue;
+                    }
 
+                    stagnantCount = 0;
                     spectatorPositions = nextPositions;
 
                     sequence.push({
@@ -577,7 +705,8 @@
                         script: `현재 살아있는 구역을 따라 마음속으로 정확히 [${moveSteps}칸] 이동하세요! (왔던 길 왕복 가능)`,
                         nextAction: "관객 이동 완료 후 [Space]",
                         btnText: `불가능 구역 ${elims.length}개 파괴! (Space)`,
-                        isDestroyStep: false
+                        isDestroyStep: false,
+                        moveCount: moveSteps
                     });
 
                     elims.forEach(cell => simEliminated.add(cell));
@@ -594,31 +723,35 @@
                     round++;
                 }
 
-                sequence.push({
-                    step: sequence.length,
-                    title: `${sequence.length + 1}. 최종 위치 확인`,
-                    script: `어? 그런데 여기 남은 ${forcedTargetCell}번 칸 아래에 아주 작게 뭐라고 써있네요? 한번 봐볼까요?`,
-                    nextAction: "숨겨진 메시지 공개! [Space]",
-                    btnText: "숨겨진 예언 공개! (Space)",
-                    isDestroyStep: false,
-                    isPreRevealStep: true
-                });
+                // Check if all other cells were successfully eliminated
+                if (simEliminated.size === totalCells - 1) {
+                    sequence.push({
+                        step: sequence.length,
+                        title: `${sequence.length + 1}. 최종 위치 확인`,
+                        script: `어? 그런데 여기 남은 ${forcedTargetCell}번 칸 아래에 아주 작게 뭐라고 써있네요? 한번 봐볼까요?`,
+                        nextAction: "숨겨진 메시지 공개! [Space]",
+                        btnText: "숨겨진 예언 공개! (Space)",
+                        isDestroyStep: false,
+                        isPreRevealStep: true
+                    });
 
-                sequence.push({
-                    step: sequence.length,
-                    title: "★ 최종 예언 공개 ★",
-                    script: `수많은 자유 이동 속에서도 관객이 도착한 곳에는 마술사의 예언 메시지가 담겨있습니다!`,
-                    nextAction: "마술 성공!",
-                    btnText: "다시하기 (R)",
-                    isDestroyStep: false,
-                    isFinalStep: true
-                });
+                    sequence.push({
+                        step: sequence.length,
+                        title: "★ 최종 예언 공개 ★",
+                        script: `수많은 자유 이동 속에서도 관객이 도착한 곳에는 마술사의 예언 메시지가 담겨있습니다!`,
+                        nextAction: "마술 성공!",
+                        btnText: "다시하기 (R)",
+                        isDestroyStep: false,
+                        isFinalStep: true
+                    });
 
-                if (sequence.length <= 25) {
-                    return sequence;
+                    bestSequence = sequence;
+                    if (sequence.length <= 25) {
+                        return sequence;
+                    }
                 }
             }
-            return sequence;
+            return bestSequence || [];
         }
 
         /* ===================================================================
@@ -706,9 +839,13 @@
            4. STEP CONTROLLER & RENDERING
            =================================================================== */
         function initGrid() {
+            buildGridGraph();
             const container = document.getElementById('gridContainer');
             container.innerHTML = '';
             activeEliminated.clear();
+
+            // Adjust grid columns dynamically (grid-cols-4 or grid-cols-5)
+            container.className = `grid ${gridSize === 4 ? 'grid-cols-4' : 'grid-cols-5'} gap-3 md:gap-4 p-5 md:p-6 glass-panel rounded-3xl w-full h-full max-h-[82vh] aspect-square shadow-2xl relative border-2 border-amber-500/40`;
 
             for (let i = 1; i <= totalCells; i++) {
                 const cell = document.createElement('div');
@@ -730,6 +867,15 @@
                 }
 
                 container.appendChild(cell);
+            }
+
+            // Update tutorial legends for 4x4 vs 5x5
+            if (gridSize === 4) {
+                document.getElementById('legendLine1').innerText = "예시A: 1 → 2 → 1 → 2 → 3 (4칸)";
+                document.getElementById('legendLine2').innerText = "예시B: 16 → 12 → 16 → 15 → 14 (4칸)";
+            } else {
+                document.getElementById('legendLine1').innerText = "예시A: 7 → 2 → 7 → 2 → 1 (4칸)";
+                document.getElementById('legendLine2').innerText = "예시B: 19 → 20 → 19 → 20 → 25 (4칸)";
             }
 
             stageScripts = generateDynamicSequence();
@@ -767,11 +913,22 @@
 
         function renderStepUI() {
             const info = stageScripts[currentStep];
+            if (!info) return;
             document.getElementById('stageTitle').innerText = info.title;
             document.getElementById('stageScript').innerText = `"${info.script}"`;
             document.getElementById('nextActionText').innerText = info.nextAction;
             document.getElementById('nextBtnText').innerText = info.btnText;
             document.getElementById('stepBadgeText').innerText = `STEP ${currentStep + 1} / ${stageScripts.length}`;
+
+            // Update Top Move Badge ("4칸" etc.) so magician can read it even when guide panel is hidden
+            const topMoveBadge = document.getElementById('topMoveBadge');
+            const topMoveText = document.getElementById('topMoveText');
+            if (info.moveCount) {
+                topMoveText.innerText = `${info.moveCount}칸`;
+                topMoveBadge.classList.remove('hidden');
+            } else {
+                topMoveBadge.classList.add('hidden');
+            }
 
             const tutorialLegend = document.getElementById('tutorialLegend');
             if (currentStep === 0) {
@@ -782,12 +939,13 @@
                 clearSVGOverlay();
             }
 
+            const startCells = getValidStartCells();
             for (let i = 1; i <= totalCells; i++) {
                 const cell = document.getElementById(`cell-${i}`);
                 if (!cell) continue;
 
                 if (currentStep === 1) {
-                    if (validStartCells.includes(i)) {
+                    if (startCells.includes(i)) {
                         cell.classList.add('valid-start');
                         cell.classList.remove('dimmed');
                     } else {
@@ -898,7 +1056,7 @@
             clearSVGOverlay();
             const svg = document.getElementById('svgOverlay');
 
-            const p1 = [7, 2, 7, 2, 1];
+            const p1 = gridSize === 4 ? [1, 2, 1, 2, 3] : [7, 2, 7, 2, 1];
             let d1 = "";
             p1.forEach((num, idx) => {
                 const pt = getCellCenter(num);
@@ -914,7 +1072,7 @@
             path1El.setAttribute('marker-end', 'url(#arrowCyan)');
             svg.appendChild(path1El);
 
-            const p2 = [19, 20, 19, 20, 25];
+            const p2 = gridSize === 4 ? [16, 12, 16, 15, 14] : [19, 20, 19, 20, 25];
             let d2 = "";
             p2.forEach((num, idx) => {
                 const pt = getCellCenter(num);
@@ -930,20 +1088,23 @@
             path2El.setAttribute('marker-end', 'url(#arrowYellow)');
             svg.appendChild(path2El);
 
-            const c7 = getCellCenter(7);
-            const c13 = getCellCenter(13);
+            // Prohibited Diagonal Line
+            const diagStart = gridSize === 4 ? 1 : 7;
+            const diagEnd = gridSize === 4 ? 6 : 13;
+            const cStart = getCellCenter(diagStart);
+            const cEnd = getCellCenter(diagEnd);
 
             const diagLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            diagLine.setAttribute('x1', c7.x);
-            diagLine.setAttribute('y1', c7.y);
-            diagLine.setAttribute('x2', c13.x);
-            diagLine.setAttribute('y2', c13.y);
+            diagLine.setAttribute('x1', cStart.x);
+            diagLine.setAttribute('y1', cStart.y);
+            diagLine.setAttribute('x2', cEnd.x);
+            diagLine.setAttribute('y2', cEnd.y);
             diagLine.setAttribute('class', 'no-diagonal-line dynamic-draw');
             diagLine.setAttribute('stroke-width', '4');
             svg.appendChild(diagLine);
 
-            const midX = (c7.x + c13.x) / 2;
-            const midY = (c7.y + c13.y) / 2;
+            const midX = (cStart.x + cEnd.x) / 2;
+            const midY = (cStart.y + cEnd.y) / 2;
             const textX = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             textX.setAttribute('x', midX);
             textX.setAttribute('y', midY + 6);
@@ -961,7 +1122,7 @@
            =================================================================== */
         function toggleSound() {
             soundEnabled = !soundEnabled;
-            document.getElementById('soundIcon').className = soundEnabled ? "fa-solid fa-volume-high text-base" : "fa-solid fa-volume-xmark text-base";
+            document.getElementById('soundIcon').className = soundEnabled ? "fa-solid fa-volume-high text-sm md:text-base" : "fa-solid fa-volume-xmark text-sm md:text-base";
             document.getElementById('soundText').innerText = soundEnabled ? "사운드 ON" : "사운드 OFF";
         }
 
@@ -973,12 +1134,13 @@
             }
         }
 
+        // Wireless Presenter Key : ◀PageUp | ▶️PageDown, ✳️:None | 🔲b | 🔳Escape<->Shift+F5
         window.addEventListener('keydown', (e) => {
             if (isModalOpen) return;
-            if (e.code === 'Space' || e.code === 'ArrowRight') {
+            if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'PageDown') {
                 e.preventDefault();
                 nextStep();
-            } else if (e.code === 'ArrowLeft') {
+            } else if (e.code === 'ArrowLeft' || e.code === 'PageUp') {
                 e.preventDefault();
                 prevStep();
             } else if (e.code === 'KeyR') {
@@ -986,6 +1148,9 @@
                 resetTrick();
             } else if (e.code === 'KeyF') {
                 toggleFullScreen();
+            } else if (e.code === 'KeyH') {
+                e.preventDefault();
+                toggleScriptPanel();
             }
         });
 
