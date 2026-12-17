@@ -94,6 +94,54 @@
             filter: brightness(0.1) blur(8px);
         }
 
+        /* Light Room Card Theme (밝은 배경 / 어두운 글씨) */
+        .theme-light-cards .grid-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 3px solid rgba(51, 65, 85, 0.7);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35), inset 0 0 15px rgba(255, 255, 255, 0.8);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        .theme-light-cards .grid-card .grid-card-num {
+            background: none !important;
+            -webkit-background-clip: initial !important;
+            -webkit-text-fill-color: #0f172a !important;
+            color: #0f172a !important;
+            text-shadow: none !important;
+            filter: none !important;
+        }
+
+        .theme-light-cards .grid-card #targetTinyHint {
+            color: rgba(15, 23, 42, 0.45) !important;
+        }
+
+        .theme-light-cards .grid-card.valid-start {
+            background: #e0f2fe;
+            border-color: #0284c7;
+            box-shadow: 0 0 35px rgba(14, 165, 233, 0.95), inset 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .theme-light-cards .grid-card.dimmed {
+            opacity: 0.25;
+        }
+
+        .theme-light-cards .grid-card.target-winner {
+            background: radial-gradient(circle, #fef08a 0%, #f59e0b 100%);
+            border-color: #b45309;
+        }
+        
+        .tutorial-example-cell {
+            background: #ff00ff;
+            border-color: #22d3ee !important;
+            box-shadow: 0 0 28px rgba(34, 211, 238, 0.9), inset 0 0 18px rgba(34, 211, 238, 0.4);
+            animation: examplePulse 1s infinite alternate;
+        }
+        @keyframes examplePulse {
+            0% { transform: scale(0.95); border-color: #06b6d4; }
+            100% { transform: scale(1.05); border-color: #eab308; }
+        }
+
         .grid-card.target-winner {
             animation: winnerPulse 1.2s infinite alternate;
             border-color: #ffd700;
@@ -131,7 +179,7 @@
         .arrow-path-2 {
             stroke: #eab308;
             stroke-dasharray: 8, 8;
-            animation: dash 1.5s linear infinite reverse;
+            animation: dash 1.5s linear infinite;
         }
 
         .no-diagonal-line {
@@ -179,11 +227,13 @@
                 </div>
                 <div class="flex items-center gap-3 mt-0.5">
                     <p class="text-xs md:text-sm text-slate-300 font-medium hidden sm:block">관객 참여형 패리티 마인드 리딩 스테이지 마술</p>
-                    <span class="text-[10px] md:text-xs font-mono text-purple-300/80 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-800/50 font-bold">V20261216-2308
+                    <span class="text-[10px] md:text-xs font-mono text-purple-300/80 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-800/50 font-bold">
+					V20261217-1756
                     <!--
                     V261025-2622 : Initial version (일반마술가능)
                     V261025-2721 : 1) 버전표시 2) 텍스트1,2 기본설정 변경
                     V261216-2308 : 1) 4x4 추가 2) 이동칸수 상단 표시 3) 가이드화면 토글 4) Wireless Presentor PageDown 연동
+					V261217-1756 : 1) 밟은방 테마 추가 2) 가이드 수정 3) 현재 설정 브라우저 저장
                     -->
                     </span>
                 </div>
@@ -240,6 +290,14 @@
                     <select id="settingGridSize" onchange="onGridSizeSettingChange()" class="w-full bg-slate-950 border border-purple-500/60 rounded-xl px-4 py-2.5 text-cyan-300 font-orbitron font-bold text-base focus:outline-none focus:border-amber-400 cursor-pointer">
                         <option value="5">5x5 매트릭스 (기본 - 7, 9, 17, 19 출발)</option>
                         <option value="4">4x4 매트릭스 (프로젝터 확대용 - 1, 8, 9, 16 출발)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="settingColorTheme" class="block text-xs font-orbitron text-cyan-300 uppercase mb-1">색상 테마 선택</label>
+                    <select id="settingColorTheme" class="w-full bg-slate-950 border border-purple-500/60 rounded-xl px-4 py-2.5 text-amber-300 font-sans font-bold text-base focus:outline-none focus:border-amber-400 cursor-pointer">
+                        <option value="dark">1. 기본 다크 스테이지 (현재 기준)</option>
+                        <option value="light-cards">2. 밝은 방 / 어두운 글씨 (프로젝터 고대비)</option>
                     </select>
                 </div>
 
@@ -324,6 +382,9 @@
                     <marker id="arrowYellow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                         <path d="M 0 0 L 10 5 L 0 10 z" fill="#eab308" />
                     </marker>
+                    <marker id="arrowRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff3333" />
+                    </marker>
                 </defs>
             </svg>
 
@@ -399,6 +460,7 @@
         // Global State
         let currentStep = 0;
         let gridSize = 5; // 5 (5x5) or 4 (4x4)
+        let colorTheme = 'dark'; // 'dark' or 'light-cards'
         let totalCells = gridSize * gridSize;
         let forcedTargetCell = 13; // Default 13 for 5x5
         let finaleText1 = "";
@@ -407,6 +469,59 @@
         let soundEnabled = true;
         let isModalOpen = false;
         let isGuideVisible = true;
+
+        const STORAGE_KEY = 'matrixMagicSettings_v1';
+
+        function applyColorTheme() {
+            const container = document.getElementById('gridContainer');
+            if (!container) return;
+            if (colorTheme === 'light-cards') {
+                container.classList.add('theme-light-cards');
+            } else {
+                container.classList.remove('theme-light-cards');
+            }
+        }
+
+        function loadSettingsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved.gridSize === 4 || saved.gridSize === 5) {
+                    gridSize = saved.gridSize;
+                    totalCells = gridSize * gridSize;
+                }
+                if (saved.colorTheme === 'dark' || saved.colorTheme === 'light-cards') {
+                    colorTheme = saved.colorTheme;
+                }
+                if (typeof saved.forcedTargetCell === 'number' && !Number.isNaN(saved.forcedTargetCell)) {
+                    forcedTargetCell = saved.forcedTargetCell;
+                }
+                if (typeof saved.finaleText1 === 'string') {
+                    finaleText1 = saved.finaleText1;
+                }
+                if (typeof saved.finaleText2 === 'string' && saved.finaleText2.trim() !== '') {
+                    finaleText2 = saved.finaleText2;
+                }
+                document.getElementById('headerMatrixTitle').innerText = `${gridSize}x${gridSize} MATRIX MAGIC`;
+            } catch (err) {
+                console.warn('설정 불러오기 실패:', err);
+            }
+        }
+
+        function persistSettingsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    gridSize,
+                    colorTheme,
+                    forcedTargetCell,
+                    finaleText1,
+                    finaleText2
+                }));
+            } catch (err) {
+                console.warn('설정 저장 실패:', err);
+            }
+        }
 
         function getEffectiveFinaleText1() {
             return finaleText1.trim() !== "" ? finaleText1 : `${forcedTargetCell}번 칸`;
@@ -512,6 +627,7 @@
         function openSettingsModal() {
             isModalOpen = true;
             document.getElementById('settingGridSize').value = gridSize;
+            document.getElementById('settingColorTheme').value = colorTheme;
             populateTargetSelect(gridSize, forcedTargetCell);
             document.getElementById('settingFinaleText1').value = finaleText1;
             document.getElementById('settingFinaleText2').value = finaleText2;
@@ -538,6 +654,7 @@
 
         function saveSettings() {
             gridSize = parseInt(document.getElementById('settingGridSize').value, 10);
+            colorTheme = document.getElementById('settingColorTheme').value || 'dark';
             totalCells = gridSize * gridSize;
             forcedTargetCell = parseInt(document.getElementById('settingTargetCell').value, 10);
             finaleText1 = document.getElementById('settingFinaleText1').value.trim();
@@ -545,6 +662,7 @@
 
             document.getElementById('headerMatrixTitle').innerText = `${gridSize}x${gridSize} MATRIX MAGIC`;
 
+            persistSettingsToStorage();
             closeSettingsModal();
             resetTrick();
         }
@@ -798,7 +916,7 @@
                 filter.frequency.value = 600;
 
                 const gain = this.ctx.createGain();
-                gain.gain.setValueAtTime(0.6, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.8, this.ctx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
 
                 noise.connect(filter);
@@ -846,6 +964,7 @@
 
             // Adjust grid columns dynamically (grid-cols-4 or grid-cols-5)
             container.className = `grid ${gridSize === 4 ? 'grid-cols-4' : 'grid-cols-5'} gap-3 md:gap-4 p-5 md:p-6 glass-panel rounded-3xl w-full h-full max-h-[82vh] aspect-square shadow-2xl relative border-2 border-amber-500/40`;
+            applyColorTheme();
 
             for (let i = 1; i <= totalCells; i++) {
                 const cell = document.createElement('div');
@@ -940,9 +1059,17 @@
             }
 
             const startCells = getValidStartCells();
+            const exampleCells = gridSize === 4 ? [1, 16] : [7, 19]; // 예시 시작 칸
             for (let i = 1; i <= totalCells; i++) {
                 const cell = document.getElementById(`cell-${i}`);
                 if (!cell) continue;
+                
+                // STEP 1 (가이드 표시 중): 예시 칸(1, 16 / 7, 19) 강조
+                if (currentStep === 0 && exampleCells.includes(i)) {
+                    cell.classList.add('tutorial-example-cell');
+                } else {
+                    cell.classList.remove('tutorial-example-cell');
+                }
 
                 if (currentStep === 1) {
                     if (startCells.includes(i)) {
@@ -1056,7 +1183,7 @@
             clearSVGOverlay();
             const svg = document.getElementById('svgOverlay');
 
-            const p1 = gridSize === 4 ? [1, 2, 1, 2, 3] : [7, 2, 7, 2, 1];
+            const p1 = gridSize === 4 ? [1, 2, 3, 7] : [7, 2, 7, 2, 1];
             let d1 = "";
             p1.forEach((num, idx) => {
                 const pt = getCellCenter(num);
@@ -1067,12 +1194,12 @@
             const path1El = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             path1El.setAttribute('d', d1);
             path1El.setAttribute('class', 'arrow-path-1 dynamic-draw');
-            path1El.setAttribute('stroke-width', '5');
+            path1El.setAttribute('stroke-width', '15');
             path1El.setAttribute('fill', 'none');
             path1El.setAttribute('marker-end', 'url(#arrowCyan)');
             svg.appendChild(path1El);
 
-            const p2 = gridSize === 4 ? [16, 12, 16, 15, 14] : [19, 20, 19, 20, 25];
+            const p2 = gridSize === 4 ? [16, 15, 16, 12] : [19, 20, 19, 20, 25];
             let d2 = "";
             p2.forEach((num, idx) => {
                 const pt = getCellCenter(num);
@@ -1083,7 +1210,7 @@
             const path2El = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             path2El.setAttribute('d', d2);
             path2El.setAttribute('class', 'arrow-path-2 dynamic-draw');
-            path2El.setAttribute('stroke-width', '5');
+            path2El.setAttribute('stroke-width', '15');
             path2El.setAttribute('fill', 'none');
             path2El.setAttribute('marker-end', 'url(#arrowYellow)');
             svg.appendChild(path2El);
@@ -1100,16 +1227,17 @@
             diagLine.setAttribute('x2', cEnd.x);
             diagLine.setAttribute('y2', cEnd.y);
             diagLine.setAttribute('class', 'no-diagonal-line dynamic-draw');
-            diagLine.setAttribute('stroke-width', '4');
+            diagLine.setAttribute('stroke-width', '15');
+            diagLine.setAttribute('marker-end', 'url(#arrowRed)');
             svg.appendChild(diagLine);
 
             const midX = (cStart.x + cEnd.x) / 2;
             const midY = (cStart.y + cEnd.y) / 2;
             const textX = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            textX.setAttribute('x', midX);
-            textX.setAttribute('y', midY + 6);
+            textX.setAttribute('x', midX + 120);
+            textX.setAttribute('y', midY + 0);
             textX.setAttribute('fill', '#ef4444');
-            textX.setAttribute('font-size', '20');
+            textX.setAttribute('font-size', '50');
             textX.setAttribute('font-weight', 'bold');
             textX.setAttribute('text-anchor', 'middle');
             textX.setAttribute('class', 'dynamic-draw');
@@ -1134,13 +1262,12 @@
             }
         }
 
-        // Wireless Presenter Key : ◀PageUp | ▶️PageDown, ✳️:None | 🔲b | 🔳Escape<->Shift+F5
         window.addEventListener('keydown', (e) => {
             if (isModalOpen) return;
-            if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'PageDown') {
+            if (e.code === 'Space' || e.code === 'ArrowRight') {
                 e.preventDefault();
                 nextStep();
-            } else if (e.code === 'ArrowLeft' || e.code === 'PageUp') {
+            } else if (e.code === 'ArrowLeft') {
                 e.preventDefault();
                 prevStep();
             } else if (e.code === 'KeyR') {
@@ -1273,6 +1400,7 @@
 
         /* Initialize */
         window.onload = function() {
+            loadSettingsFromStorage();
             resizeCanvases();
             initBgParticles();
             drawBgParticles();
