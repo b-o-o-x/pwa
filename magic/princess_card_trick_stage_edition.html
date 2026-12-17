@@ -394,12 +394,13 @@
                 PRINCESS CARD MAGIC
             </h1>
             <span id="versionBadge" class="px-2.5 py-0.5 text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full shadow-lg">
-                V261215-2034
+                V261215-2145
                 <!--
                 V261026-1428 : Initial version
                 V261026-1700 : 1) 설정: 카드 디자인 2) 설정: 셔플 모드
                 V261215-0303 : 1) 4. 정통바이시클 디자인 추가 2) 카드크기 자동변경 및 숫자/무늬 크게 등
                 V261215-2034 : 1) 5. 프로젝터 고대비 초대형 디자인 추가 2) Wireless Presentor PageDown 연동
+                V261215-2145 : 1) gotoPresenterPrev/Next() 2) 현재 설정 브라우저 저장
                 -->
             </span>
             <button onclick="toggleSettings()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md">
@@ -510,6 +511,51 @@
         let selectedShuffle = 'orbit';
         let selectedLayout = 'row1';
 
+        const SETTINGS_KEY = 'princess_card_magic_settings';
+
+        function saveSettings() {
+            const settings = {
+                theme: selectedTheme,
+                shuffle: selectedShuffle,
+                layout: selectedLayout
+            };
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem(SETTINGS_KEY);
+            if (!saved) return;
+
+            try {
+                const settings = JSON.parse(saved);
+                if (settings.theme) selectedTheme = settings.theme;
+                if (settings.shuffle) selectedShuffle = settings.shuffle;
+                if (settings.layout) selectedLayout = settings.layout;
+
+                // 라디오 버튼 체크 상태 복원
+                const themeRadio = document.querySelector(`input[name="cardTheme"][value="${selectedTheme}"]`);
+                if (themeRadio) themeRadio.checked = true;
+
+                const shuffleRadio = document.querySelector(`input[name="shuffleStyle"][value="${selectedShuffle}"]`);
+                if (shuffleRadio) shuffleRadio.checked = true;
+
+                const layoutRadio = document.querySelector(`input[name="layoutMode"][value="${selectedLayout}"]`);
+                if (layoutRadio) layoutRadio.checked = true;
+
+                // 레이아웃 클래스 즉시 반영
+                const container = document.getElementById('cardContainer');
+                if (selectedLayout === 'row2') {
+                    container.classList.remove('stage-row-1');
+                    container.classList.add('stage-row-2');
+                } else {
+                    container.classList.remove('stage-row-2');
+                    container.classList.add('stage-row-1');
+                }
+            } catch (e) {
+                console.error('설정 불러오기 실패:', e);
+            }
+        }
+
         function toggleSettings() {
             const modal = document.getElementById('settingsModal');
             modal.classList.toggle('hidden');
@@ -517,6 +563,7 @@
 
         function changeLayoutMode(mode) {
             selectedLayout = mode;
+            saveSettings(); // <-- 추가
             const container = document.getElementById('cardContainer');
             if (mode === 'row2') {
                 container.classList.remove('stage-row-1');
@@ -538,6 +585,7 @@
 
         function changeTheme(theme) {
             selectedTheme = theme;
+            saveSettings(); // <-- 추가
             if (currentStep > 0) {
                 renderCards();
                 if (currentStep === 2 || currentStep === 6) {
@@ -550,6 +598,7 @@
 
         function changeShuffleMode(mode) {
             selectedShuffle = mode;
+            saveSettings(); // <-- 추가
         }
 
         // 5. Ultra High-Contrast Projector Svg (Large K♥ Center Emblem)
@@ -1200,11 +1249,55 @@
                 document.getElementById('nextBtn').classList.add('hidden');
             }
             else if (currentStep === 6) {
-                resetMagic();
+                if (gotoPresenterNext() == false) {
+                    resetMagic();
+                }
                 return;
             }
 
             updateStageUI();
+        }
+        
+        function gotoPresenterPrev() {
+            // 1. 현재 URL의 쿼리 스트링 파싱
+            const params = new URLSearchParams(window.location.search);
+
+            // 2. 필요한 파라미터 값 추출
+            const returnPage = params.get('return'); // 'presenter.html'
+            const nextSlide = params.get('next');
+            const prevSlide = params.get('prev');
+
+            // 3. 값이 모두 존재할 경우 URL 조합 후 이동
+            if (returnPage && nextSlide) {
+                // 특수문자나 한글 파일명 대비 인코딩 처리
+                window.location.href = prevSlide
+                    ? `../${returnPage}?slide=${encodeURIComponent(prevSlide)}`
+                    : `../${returnPage}`;
+            }
+            else {
+                return false;
+            }
+        }
+
+        function gotoPresenterNext() {
+            // 1. 현재 URL의 쿼리 스트링 파싱
+            const params = new URLSearchParams(window.location.search);
+
+            // 2. 필요한 파라미터 값 추출
+            const returnPage = params.get('return'); // 'slide.html'
+            const nextSlide = params.get('next');
+            const prevSlide = params.get('prev');
+
+            // 3. 값이 모두 존재할 경우 URL 조합 후 이동
+            if (returnPage && nextSlide) {
+                // 특수문자나 한글 파일명 대비 인코딩 처리
+                window.location.href = nextSlide
+                    ? `../${returnPage}?slide=${encodeURIComponent(nextSlide)}`
+                    : `../${returnPage}`;
+            }
+            else {
+                return false;
+            }
         }
 
         function resetMagic() {
@@ -1221,6 +1314,9 @@
             if (e.code === 'Space' || e.key === 'PageDown') {
                 e.preventDefault();
                 handleSpaceStep();
+            }
+            else if (e.code === 'PageUp') {
+                gotoPresenterPrev();
             }
         });
 
@@ -1274,6 +1370,7 @@
 
         window.addEventListener('resize', resizeCanvas);
         window.onload = () => {
+            loadSettings(); // <-- 추가
             initParticles();
             animateParticles();
         };
