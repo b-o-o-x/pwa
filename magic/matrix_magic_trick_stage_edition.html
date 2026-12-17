@@ -228,13 +228,14 @@
                 <div class="flex items-center gap-3 mt-0.5">
                     <p class="text-xs md:text-sm text-slate-300 font-medium hidden sm:block">관객 참여형 패리티 마인드 리딩 스테이지 마술</p>
                     <span class="text-[10px] md:text-xs font-mono text-purple-300/80 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-800/50 font-bold">
-					V20261217-2025
+					V20261217-2145
                     <!--
                     V261025-2622 : Initial version (일반마술가능)
                     V261025-2721 : 1) 버전표시 2) 텍스트1,2 기본설정 변경
                     V261216-2308 : 1) 4x4 추가 2) 이동칸수 상단 표시 3) 가이드화면 토글 4) Wireless Presentor PageDown 연동
 					V261217-1756 : 1) 밟은방 테마 추가 2) 가이드 수정 3) 현재 설정 브라우저 저장
                     V261217-2025 : 1) Wireless Presentor 연동 2) 가이드 화면 기본 숨김
+                    V261215-2145 : 1) gotoPresenterPrev/Next()
                     -->
                     </span>
                 </div>
@@ -1008,8 +1009,10 @@
                 currentStep++;
                 sound.playMove();
                 processCurrentStep();
-            } else {
-                resetTrick();
+            } else { // final
+                if (gotoPresenterNext() == false) {
+                    resetTrick();
+                }
             }
         }
 
@@ -1271,7 +1274,11 @@
                 nextStep();
             } else if (e.code === 'ArrowLeft' || e.code === 'PageUp') {
                 e.preventDefault();
-                prevStep();
+                if (currentStep === 0) {
+                    gotoPresenterPrev();
+                } else {
+                    prevStep();
+                }
             } else if (e.code === 'KeyR') {
                 e.preventDefault();
                 resetTrick();
@@ -1398,6 +1405,48 @@
                 fxCtx.fill();
             }
             requestAnimationFrame(drawFxParticles);
+        }
+
+        function gotoPresenterPrev() {
+            // 1. 현재 URL의 쿼리 스트링 파싱
+            const params = new URLSearchParams(window.location.search);
+
+            // 2. 필요한 파라미터 값 추출
+            const returnPage = params.get('return'); // 'presenter.html'
+            const nextSlide = params.get('next');
+            const prevSlide = params.get('prev');
+
+            // 3. 값이 모두 존재할 경우 URL 조합 후 이동
+            if (returnPage && nextSlide) {
+                // 특수문자나 한글 파일명 대비 인코딩 처리
+                window.location.href = prevSlide
+                    ? `../${returnPage}?slide=${encodeURIComponent(prevSlide)}`
+                    : `../${returnPage}`;
+            }
+            else {
+                return false;
+            }
+        }
+
+        function gotoPresenterNext() {
+            // 1. 현재 URL의 쿼리 스트링 파싱
+            const params = new URLSearchParams(window.location.search);
+
+            // 2. 필요한 파라미터 값 추출
+            const returnPage = params.get('return'); // 'slide.html'
+            const nextSlide = params.get('next');
+            const prevSlide = params.get('prev');
+
+            // 3. 값이 모두 존재할 경우 URL 조합 후 이동
+            if (returnPage && nextSlide) {
+                // 특수문자나 한글 파일명 대비 인코딩 처리
+                window.location.href = nextSlide
+                    ? `../${returnPage}?slide=${encodeURIComponent(nextSlide)}`
+                    : `../${returnPage}`;
+            }
+            else {
+                return false;
+            }
         }
 
         /* Initialize */
