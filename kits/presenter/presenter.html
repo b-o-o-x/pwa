@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🖥️Presenter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+
+    #slide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    #hud {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(20, 20, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      transition: opacity 0.25s ease;
+      max-width: 96vw;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #hud.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #version-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+
+    #hud button,
+    #hud label.btn {
+      background: #2b2b2b;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #hud button:hover,
+    #hud label.btn:hover {
+      background: #404040;
+    }
+
+    #counter {
+      font-size: 13px;
+      color: #ddd;
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    #filename {
+      font-size: 12px;
+      color: #9ecbff;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #empty {
+      text-align: center;
+      padding: 32px 24px;
+      max-width: 560px;
+      line-height: 1.65;
+      color: #ddd;
+    }
+
+    #empty h1 {
+      font-size: 22px;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    #empty p {
+      font-size: 14px;
+      color: #bbb;
+      margin-bottom: 16px;
+    }
+
+    #empty .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    #empty label.btn,
+    #empty button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #empty label.btn.secondary {
+      background: #333;
+      border: 1px solid #555;
+    }
+
+    /* 슬라이드 목록 보기 모달 */
+    #slide-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(6, 9, 15, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #slide-drawer.open {
+      display: flex;
+    }
+
+    .drawer-card {
+      background: #141821;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .drawer-header p {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    #btn-close-drawer {
+      background: #2b2b2b;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #btn-close-drawer:hover {
+      background: #404040;
+    }
+
+    #drawer-list {
+      padding: 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f3f4f6;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .drawer-item:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .drawer-item.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .drawer-item-info {
+      min-width: 0;
+    }
+
+    .drawer-item-index {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 2px;
+    }
+
+    .drawer-item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f9fafb;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .drawer-badge {
+      flex-shrink: 0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .drawer-badge.img {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .drawer-badge.html {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .drawer-footer {
+      padding: 10px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 12px;
+      color: #9ca3af;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 20, 0.92);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <img id="slide-img" alt="slide" style="display:none;" />
+    <div id="empty" style="display:none;">
+      <h1>슬라이드를 불러올 수 없습니다</h1>
+      <p>
+        <code>slides/</code> 폴더에 이미지(<code>.jpg</code>, <code>.png</code>, <code>.bmp</code>, <code>.webp</code>, <code>.gif</code>)와
+        HTML(<code>.html</code>, <code>.htm</code>) 파일을 넣고 웹 서버(Live Server 등)로 열면 자동 인식됩니다.<br />
+        로컬(<code>file://</code>)에서 바로 쓰시려면 아래 버튼으로 폴더나 파일을 선택하세요.
+      </p>
+      <div class="actions">
+        <label class="btn" for="folder-picker">폴더 선택 (slides/)</label>
+        <label class="btn secondary" for="file-picker">파일 여러 개 선택</label>
+        <button id="btn-retry" type="button">다시 탐색</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <span id="version-badge">Presenter
+      V261217-2012
+      <!--
+      V261217-2012 : Initial version (image와 html 슬라이드쇼)
+      -->
+    </span>
+    <button id="btn-prev" type="button" title="이전 (PgUp / ←)">◀</button>
+    <span id="counter">0 / 0</span>
+    <span id="filename"></span>
+    <button id="btn-next" type="button" title="다음 (PgDn / →)">▶</button>
+    <button id="btn-list" type="button" title="슬라이드 목록 보기 (M)">목록 (M)</button>
+    <button id="btn-fs" type="button" title="전체화면 (↑ / F)">전체화면</button>
+    <label class="btn" for="folder-picker" title="폴더 직접 선택">폴더</label>
+    <label class="btn" for="file-picker" title="파일 직접 선택">파일</label>
+  </div>
+
+  <!-- 슬라이드 목록 모달 -->
+  <div id="slide-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-card">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-title">슬라이드 목록</h2>
+          <p id="drawer-subtitle">원하는 항목을 클릭하면 해당 슬라이드로 바로 이동합니다.</p>
+        </div>
+        <button id="btn-close-drawer" type="button">닫기 (Esc)</button>
+      </div>
+      <div id="drawer-list"></div>
+      <div class="drawer-footer">
+        <span>다음: <strong>PgDn / → / Space</strong> · 이전: <strong>PgUp / ←</strong></span>
+        <span>목록: <strong>M</strong> · 전체화면: <strong>↑ / F</strong> · 처음/끝: <strong>Home / End</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <input id="folder-picker" type="file" webkitdirectory directory multiple />
+  <input id="file-picker" type="file" multiple accept="image/*,.html,.htm" />
+  <div id="toast"></div>
+
+  <script>
+    (() => {
+      const SLIDES_DIR = 'slides/';
+      const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg'];
+      const HTML_EXTS = ['.html', '.htm'];
+      const ALLOWED_EXTS = [...IMAGE_EXTS, ...HTML_EXTS];
+
+      const stageImg = document.getElementById('slide-img');
+      const emptyBox = document.getElementById('empty');
+      const hud = document.getElementById('hud');
+      const counterEl = document.getElementById('counter');
+      const filenameEl = document.getElementById('filename');
+      const toastEl = document.getElementById('toast');
+
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnList = document.getElementById('btn-list');
+      const btnFs = document.getElementById('btn-fs');
+      const btnRetry = document.getElementById('btn-retry');
+      const folderPicker = document.getElementById('folder-picker');
+      const filePicker = document.getElementById('file-picker');
+
+      const slideDrawer = document.getElementById('slide-drawer');
+      const drawerList = document.getElementById('drawer-list');
+      const drawerSubtitle = document.getElementById('drawer-subtitle');
+      const btnCloseDrawer = document.getElementById('btn-close-drawer');
+
+      let slides = []; // { name, url, type: 'image' | 'html', isObjectUrl?: boolean }
+      let currentIndex = 0;
+      let hudTimer = null;
+      let drawerOpen = false;
+
+      // 확장자를 제외한 파일명(stem) 기준으로 먼저 자연 정렬하여
+      // 3.png 가 3_card.html 보다 항상 먼저 오도록 보정
+      function getStem(name) {
+        const base = getBaseFilename(name);
+        const dotIdx = base.lastIndexOf('.');
+        return dotIdx >= 0 ? base.slice(0, dotIdx) : base;
+      }
+
+      function getExt(name) {
+        const clean = name.split('?')[0].split('#')[0].toLowerCase();
+        const idx = clean.lastIndexOf('.');
+        return idx >= 0 ? clean.slice(idx) : '';
+      }
+
+      function naturalSort(a, b) {
+        const stemA = getStem(a);
+        const stemB = getStem(b);
+        const stemCmp = stemA.localeCompare(stemB, undefined, { numeric: true, sensitivity: 'base' });
+        if (stemCmp !== 0) return stemCmp;
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      }
+
+      function isImageFile(name) {
+        return IMAGE_EXTS.includes(getExt(name));
+      }
+
+      function isHtmlFile(name) {
+        return HTML_EXTS.includes(getExt(name));
+      }
+
+      function isAllowedFile(name) {
+        return ALLOWED_EXTS.includes(getExt(name));
+      }
+
+      function showToast(msg, ms = 1600) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), ms);
+      }
+
+      function showHudTemporarily() {
+        hud.classList.remove('hidden');
+        clearTimeout(hudTimer);
+        if (drawerOpen) return;
+        hudTimer = setTimeout(() => {
+          if (slides.length > 0 && !drawerOpen) hud.classList.add('hidden');
+        }, 2500);
+      }
+
+      function getBaseFilename(path) {
+        const decoded = decodeURIComponent(path.split('?')[0].split('#')[0]);
+        const parts = decoded.replace(/\\/g, '/').split('/');
+        return parts[parts.length - 1];
+      }
+
+      // 슬라이드 목록 모달 렌더링
+      function renderDrawerList() {
+        drawerList.innerHTML = '';
+        drawerSubtitle.textContent = slides.length > 0
+          ? `총 ${slides.length}개 항목 · 클릭하면 해당 슬라이드로 이동합니다.`
+          : '불러온 슬라이드가 없습니다.';
+
+        slides.forEach((slide, idx) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'drawer-item' + (idx === currentIndex ? ' active' : '');
+          item.dataset.index = String(idx);
+
+          const info = document.createElement('div');
+          info.className = 'drawer-item-info';
+
+          const indexLabel = document.createElement('div');
+          indexLabel.className = 'drawer-item-index';
+          indexLabel.textContent = `#${idx + 1}`;
+
+          const nameLabel = document.createElement('div');
+          nameLabel.className = 'drawer-item-name';
+          nameLabel.textContent = slide.name;
+
+          info.appendChild(indexLabel);
+          info.appendChild(nameLabel);
+
+          const badge = document.createElement('span');
+          badge.className = 'drawer-badge ' + (slide.type === 'html' ? 'html' : 'img');
+          badge.textContent = slide.type === 'html' ? 'HTML' : 'IMG';
+
+          item.appendChild(info);
+          item.appendChild(badge);
+
+          item.addEventListener('click', () => {
+            setDrawerOpen(false);
+            renderSlide(idx, true);
+          });
+
+          drawerList.appendChild(item);
+        });
+      }
+
+      function highlightDrawerItem() {
+        const items = drawerList.querySelectorAll('.drawer-item');
+        items.forEach(el => {
+          const idx = Number(el.dataset.index);
+          el.classList.toggle('active', idx === currentIndex);
+        });
+      }
+
+      function setDrawerOpen(open) {
+        drawerOpen = open;
+        slideDrawer.classList.toggle('open', open);
+        if (open) {
+          renderDrawerList();
+          clearTimeout(hudTimer);
+          hud.classList.remove('hidden');
+        } else {
+          showHudTemporarily();
+        }
+      }
+
+      // 1) slides/manifest.json 탐색
+      async function tryLoadManifest() {
+        try {
+          const res = await fetch(`${SLIDES_DIR}manifest.json`, { cache: 'no-store' });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data.files) ? data.files : null);
+          if (!list || list.length === 0) return null;
+          return list
+            .map(item => String(item).trim())
+            .filter(isAllowedFile)
+            .sort(naturalSort)
+            .map(name => ({
+              name: getBaseFilename(name),
+              url: name.startsWith('http') || name.startsWith('/') || name.startsWith(SLIDES_DIR)
+                ? name
+                : `${SLIDES_DIR}${name}`,
+              type: isHtmlFile(name) ? 'html' : 'image'
+            }));
+        } catch {
+          return null;
+        }
+      }
+
+      // 2) HTTP 서버 디렉터리 인덱스 HTML 파싱
+      async function tryLoadDirectoryIndex() {
+        try {
+          const res = await fetch(SLIDES_DIR, { cache: 'no-store' });
+          if (!res.ok) return null;
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const anchors = Array.from(doc.querySelectorAll('a[href]'));
+          const found = new Set();
+
+          for (const a of anchors) {
+            const href = a.getAttribute('href');
+            if (!href || href === '../' || href === './' || href.startsWith('?')) continue;
+            const fileName = getBaseFilename(href);
+            if (isAllowedFile(fileName)) {
+              found.add(fileName);
+            }
+          }
+
+          if (found.size === 0) return null;
+          return Array.from(found)
+            .sort(naturalSort)
+            .map(name => ({
+              name,
+              url: `${SLIDES_DIR}${encodeURIComponent(name)}`,
+              type: isHtmlFile(name) ? 'html' : 'image'
+            }));
+        } catch {
+          return null;
+        }
+      }
+
+      // URL 쿼리스트링(?slide=4.jpg 또는 ?slide=4)에서 시작 인덱스 계산
+      function resolveInitialIndex(list) {
+        const params = new URLSearchParams(window.location.search);
+        const target = params.get('slide');
+        if (!target || list.length === 0) return 0;
+
+        const normalizedTarget = getBaseFilename(target).toLowerCase();
+        const byName = list.findIndex(s => s.name.toLowerCase() === normalizedTarget);
+        if (byName >= 0) return byName;
+
+        // 숫자만 전달된 경우 (1-based index)
+        if (/^\d+$/.test(target.trim())) {
+          const idx = parseInt(target.trim(), 10) - 1;
+          if (idx >= 0 && idx < list.length) return idx;
+        }
+        return 0;
+      }
+
+      // 현재 페이지 자체 URL을 return/next 파라미터로 넘기며 HTML 슬라이드로 직접 이동
+      function navigateToHtmlSlide(index) {
+        const slide = slides[index];
+        if (!slide) return;
+
+        // 로컬 파일 선택(objectUrl)인 경우 상대경로 slides/파일명 우선 시도
+        let targetUrl = slide.isObjectUrl
+          ? `${SLIDES_DIR}${encodeURIComponent(slide.name)}`
+          : slide.url;
+
+        const currentPage = window.location.pathname.split('/').pop() || 'presenter.html';
+        const nextSlide = slides[index + 1];
+        const prevSlide = slides[index - 1];
+
+        const urlObj = new URL(targetUrl, window.location.href);
+        urlObj.searchParams.set('return', currentPage);
+        if (nextSlide) urlObj.searchParams.set('next', nextSlide.name);
+        if (prevSlide) urlObj.searchParams.set('prev', prevSlide.name);
+
+        window.location.href = urlObj.toString();
+      }
+
+      function renderSlide(index, allowHtmlRedirect = true) {
+        if (slides.length === 0) {
+          stageImg.style.display = 'none';
+          emptyBox.style.display = 'block';
+          counterEl.textContent = '0 / 0';
+          filenameEl.textContent = '';
+          hud.classList.remove('hidden');
+          renderDrawerList();
+          return;
+        }
+
+        const clamped = Math.max(0, Math.min(index, slides.length - 1));
+        currentIndex = clamped;
+        const slide = slides[currentIndex];
+
+        counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+        filenameEl.textContent = slide.name;
+        emptyBox.style.display = 'none';
+        highlightDrawerItem();
+
+        if (slide.type === 'html') {
+          if (allowHtmlRedirect) {
+            navigateToHtmlSlide(currentIndex);
+            return;
+          }
+        }
+
+        stageImg.style.display = 'block';
+        stageImg.src = slide.url;
+        stageImg.alt = slide.name;
+
+        // 주소창의 ?slide= 값을 현재 파일명으로 갱신(새로고침해도 위치 유지)
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('slide', slide.name);
+          window.history.replaceState({}, '', url.toString());
+        } catch {
+          // file:// 환경 등에서 replaceState 제한 시 무시
+        }
+      }
+
+      function goNext() {
+        if (slides.length === 0) return;
+        if (currentIndex + 1 >= slides.length) {
+          showToast('마지막 슬라이드입니다.');
+          return;
+        }
+        renderSlide(currentIndex + 1, true);
+      }
+
+      function goPrev() {
+        if (slides.length === 0) return;
+        if (currentIndex - 1 < 0) {
+          showToast('첫 번째 슬라이드입니다.');
+          return;
+        }
+        renderSlide(currentIndex - 1, true);
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            btnFs.textContent = '창모드';
+          } else {
+            await document.exitFullscreen();
+            btnFs.textContent = '전체화면';
+          }
+        } catch (err) {
+          showToast('전체화면 전환을 지원하지 않습니다.');
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        btnFs.textContent = document.fullscreenElement ? '창모드' : '전체화면';
+      });
+
+      function handlePickedFiles(fileList) {
+        const picked = Array.from(fileList || []).filter(f => isAllowedFile(f.name));
+        if (picked.length === 0) {
+          showToast('지원하는 이미지/HTML 파일이 없습니다.');
+          return;
+        }
+
+        // 기존 object URL 해제
+        for (const s of slides) {
+          if (s.isObjectUrl) URL.revokeObjectURL(s.url);
+        }
+
+        picked.sort((a, b) => naturalSort(a.name, b.name));
+        slides = picked.map(file => ({
+          name: file.name,
+          url: URL.createObjectURL(file),
+          type: isHtmlFile(file.name) ? 'html' : 'image',
+          isObjectUrl: true
+        }));
+
+        const startIdx = resolveInitialIndex(slides);
+        renderDrawerList();
+        renderSlide(startIdx, true);
+        showHudTemporarily();
+        showToast(`${slides.length}개 파일 로드 완료`);
+      }
+
+      async function init() {
+        let loaded = await tryLoadManifest();
+        if (!loaded) {
+          loaded = await tryLoadDirectoryIndex();
+        }
+
+        if (loaded && loaded.length > 0) {
+          slides = loaded;
+          const startIdx = resolveInitialIndex(slides);
+          renderDrawerList();
+          renderSlide(startIdx, true);
+          showHudTemporarily();
+        } else {
+          slides = [];
+          renderSlide(0, false);
+        }
+      }
+
+      // 키보드 / 무선 프레젠터 이벤트
+      window.addEventListener('keydown', (e) => {
+        const key = e.key;
+        const code = e.code;
+
+        // 목록 모달이 열려 있을 때
+        if (drawerOpen) {
+          if (key === 'Escape' || key === 'm' || key === 'M') {
+            e.preventDefault();
+            setDrawerOpen(false);
+          }
+          return;
+        }
+
+        if (key === 'PageDown' || code === 'PageDown' || key === 'ArrowRight' || code === 'ArrowRight' || key === ' ') {
+          e.preventDefault();
+          goNext();
+          return;
+        }
+
+        if (key === 'PageUp' || code === 'PageUp' || key === 'ArrowLeft' || code === 'ArrowLeft') {
+          e.preventDefault();
+          goPrev();
+          return;
+        }
+
+        if (key === 'ArrowUp' || code === 'ArrowUp' || key === 'f' || key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        if (key === 'm' || key === 'M') {
+          e.preventDefault();
+          setDrawerOpen(true);
+          return;
+        }
+
+        if (key === 'Home') {
+          e.preventDefault();
+          renderSlide(0, true);
+          return;
+        }
+
+        if (key === 'End') {
+          e.preventDefault();
+          renderSlide(slides.length - 1, true);
+          return;
+        }
+      }, true);
+
+      // 마우스 이동 시 HUD 잠깐 표시
+      window.addEventListener('mousemove', showHudTemporarily);
+
+      btnPrev.addEventListener('click', goPrev);
+      btnNext.addEventListener('click', goNext);
+      btnList.addEventListener('click', () => setDrawerOpen(!drawerOpen));
+      btnCloseDrawer.addEventListener('click', () => setDrawerOpen(false));
+      slideDrawer.addEventListener('click', (e) => {
+        if (e.target === slideDrawer) setDrawerOpen(false);
+      });
+      btnFs.addEventListener('click', toggleFullscreen);
+      btnRetry.addEventListener('click', init);
+      folderPicker.addEventListener('change', (e) => handlePickedFiles(e.target.files));
+      filePicker.addEventListener('change', (e) => handlePickedFiles(e.target.files));
+
+      init();
+    })();
+  </script>
+</body>
+</html>
